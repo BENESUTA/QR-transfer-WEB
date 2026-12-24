@@ -1,0 +1,365 @@
+== build ==
+node build.cjs
+Offline HTML & PWA built from local files, 3399578 bytes
+
+== run ==
+node tests/run.cjs
+> node build.cjs
+Offline HTML & PWA built from local files, 3399578 bytes
+> node tests/nack.cjs
+NACK: 5 modes, 600 randomized minimum-cost/fragment round trips, bounds and malformed inputs passed.
+> node tests/settings.cjs
+Camera settings OK — presets, worker limits, optional controls, device changes and rollback (mock track)
+> node tests/processing.cjs
+PASS 45 Hz cadence, scale/edge bounds, progressive ROI recovery, manual crop, no queue, adaptive hysteresis
+> node tests/protocol.cjs
+PASS protocol: empty + tiny + all byte values, UTF-8 metadata, 32 layouts, compact wrap, 5/1000 selective, lost repeated & reordered multi-NACK, mixed sessions, CRC and SHA rejection
+> node tests/encode.cjs --no-bench
+All 1280 fixed-mask matrices match the independent qrcode 1.5.4 vector.
+Byte mode: 160/160 maximum-capacity symbols decoded, capacity + 1 rejected for all.
+Byte values 0..255, all masks, length and padding boundaries passed.
+> node tests/camera.cjs --all
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+Camera decoder passed: no fetch, malformed/blank frames, 320 rotated, off-centre maximum-size QR images including all octets.
+> node tests/optical.cjs --mib
+{"name":"空.bin","bytes":0,"packets":0,"qr":2,"repeat":0,"enc_ms":3.417,"raster_ms":0.231,"decode_ms":9.126,"total_ms":28.5,"SHA256_OK":true}
+{"name":"全バイト.bin","bytes":256,"packets":1,"qr":4,"repeat":0,"enc_ms":1.788,"raster_ms":0.293,"decode_ms":2.937,"total_ms":22.4,"SHA256_OK":true}
+{"name":"光学転送.txt","bytes":3000,"packets":5,"qr":8,"repeat":0,"enc_ms":1.761,"raster_ms":1.846,"decode_ms":15.885,"total_ms":185.4,"SHA256_OK":true}
+{"name":"最大容量.dat","bytes":2936,"packets":1,"qr":4,"repeat":0,"enc_ms":2.137,"raster_ms":1.259,"decode_ms":3.835,"total_ms":30.8,"SHA256_OK":true}
+{"name":"1MiB.bin","bytes":1048576,"packets":1616,"qr":1627,"repeat":5,"enc_ms":1.475,"raster_ms":0.362,"decode_ms":2.16,"total_ms":6700.6,"SHA256_OK":true}
+> node tests/protocol.cjs --large 1
+{"MiB":1,"packets":1660,"ms":77,"initialRSSMiB":36.9,"sampledPeakMiB":50.3,"sha256":true}
+> node tests/protocol.cjs --large 10
+{"MiB":10,"packets":16592,"ms":214.3,"initialRSSMiB":37.1,"sampledPeakMiB":63.4,"sha256":true}
+> node tests/protocol.cjs --large 100
+{"MiB":100,"packets":165914,"ms":1682.7,"initialRSSMiB":37.2,"sampledPeakMiB":154.7,"sha256":true}
+PASS all 11 steps on v24.24.0
+
+== camera-node ==
+node tests/camera.cjs
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+Camera decoder passed: no fetch, malformed/blank frames, 8 rotated, off-centre maximum-size QR images including all octets.
+
+== compare ==
+node tests/camera.cjs --compare
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+v1H (205x165) mean ms, 16 iterations: ZXing WASM 0.797 / jsQR 1.938
+v10M (385x345) mean ms, 16 iterations: ZXing WASM 1.830 / jsQR 9.264
+v20Q (585x545) mean ms, 16 iterations: ZXing WASM 2.612 / jsQR 26.072
+v40L (985x945) mean ms, 16 iterations: ZXing WASM 8.859 / jsQR 86.914
+Camera decoder passed: no fetch, malformed/blank frames, 8 rotated, off-centre maximum-size QR images including all octets.
+
+== decoders ==
+node tests/decoders.cjs
+ZXing clean {
+  count: 160,
+  exact: 160,
+  wrong: 0,
+  meanMs: 3.295,
+  medianMs: 2.928,
+  p95Ms: 8.197
+} impaired {
+  count: 36,
+  exact: 33,
+  wrong: 0,
+  meanMs: 4.862,
+  medianMs: 4.681,
+  p95Ms: 9.989
+} peak RSS KiB 164028
+quirc clean {
+  count: 160,
+  exact: 160,
+  wrong: 0,
+  meanMs: 10.717,
+  medianMs: 8.076,
+  p95Ms: 24.197
+} impaired {
+  count: 36,
+  exact: 26,
+  wrong: 0,
+  meanMs: 10.552,
+  medianMs: 8.906,
+  p95Ms: 24.343
+} peak RSS KiB 171144
+tracked clean {
+  count: 160,
+  exact: 160,
+  wrong: 0,
+  tracked: 160,
+  meanMs: 0.67,
+  medianMs: 0.413,
+  p95Ms: 1.461
+} impaired {
+  count: 36,
+  exact: 33,
+  wrong: 0,
+  tracked: 33,
+  meanMs: 0.927,
+  medianMs: 0.848,
+  p95Ms: 1.816
+} peak RSS KiB 164080
+
+== browser ==
+python3 -B tests/browser.py
+Chromium 149.0.7827.0
+PASS file: offline single HTML, local raster test, NotAllowedError notice, capacity guard, cancel, responsive widths
+PASS PWA: service worker installed, local HTTP server stopped, offline reload and byte loopback
+{"bytes": 0, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 0.249, "effective_KiB_s": 0.0, "initial": 0, "retransmit": 0, "hidden": 0, "first_burst_fps": null, "unique_per_s": 0.0, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 2, "duplex": "full", "v": 1, "ecc": "H", "goal": 10, "window": 512, "pause": false, "seconds": 1.147, "effective_KiB_s": 0.0, "initial": 2, "retransmit": 1, "hidden": 1, "first_burst_fps": null, "unique_per_s": 1.74, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 24576, "duplex": "full", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": true, "seconds": 3.988, "effective_KiB_s": 6.02, "initial": 38, "retransmit": 7, "hidden": 5, "first_burst_fps": null, "unique_per_s": 9.53, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 30000, "duplex": "half", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": false, "seconds": 4.49, "effective_KiB_s": 6.53, "initial": 47, "retransmit": 5, "hidden": 5, "first_burst_fps": 23.27, "unique_per_s": 10.47, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 160000, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 5.867, "effective_KiB_s": 26.63, "initial": 247, "retransmit": 38, "hidden": 5, "first_burst_fps": 59.31, "unique_per_s": 42.1, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 192000, "duplex": "full", "v": 32, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 3.145, "effective_KiB_s": 59.61, "initial": 127, "retransmit": 9, "hidden": 5, "first_burst_fps": 57.06, "unique_per_s": 40.38, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+
+== benchmark ==
+python3 -B tests/benchmark.py
+{"chromium": "149.0.7827.0", "v": 10, "e": "M", "payload": 196, "canvas": 520, "encode_ms": 0.5587, "draw_submit_ms": 0.035, "wasm_ms": 7.625, "frames": 192, "seconds": 3.232, "display_fps": 59.0965}
+{"chromium": "149.0.7827.0", "v": 20, "e": "M", "payload": 649, "canvas": 525, "encode_ms": 1.4625, "draw_submit_ms": 0.05, "wasm_ms": 2.645, "frames": 192, "seconds": 3.2789, "display_fps": 58.2512}
+{"chromium": "149.0.7827.0", "v": 32, "e": "M", "payload": 1521, "canvas": 612, "encode_ms": 3.5025, "draw_submit_ms": 0.1163, "wasm_ms": 6.975, "frames": 192, "seconds": 3.1798, "display_fps": 60.0667}
+{"chromium": "149.0.7827.0", "v": 40, "e": "L", "payload": 2936, "canvas": 740, "encode_ms": 7.1437, "draw_submit_ms": 0.4887, "wasm_ms": 7.075, "frames": 192, "seconds": 3.248, "display_fps": 58.8054}
+
+== camera ==
+python3 -B tests/camera.py
+Chromium 149.0.7827.0
+{
+  "ready": true,
+  "workerCount": 2,
+  "usedCallback": true,
+  "hadRegion": true,
+  "methods": {
+    "zxing": 26,
+    "grid": 45,
+    "quirc": 1
+  },
+  "payloadBytes": 362,
+  "frames": 68,
+  "unique": 68,
+  "displayed": 72,
+  "seconds": 3.0241999999999534,
+  "drawFps": 23.80794920970872,
+  "uniqueFps": 22.485285364724902,
+  "before": 35,
+  "after": 33,
+  "track": "ended",
+  "errors": [],
+  "stats": [
+    {
+      "fps": 24.992502249326947,
+      "acceptedFps": 24.992502249326947,
+      "cameraFps": 24.992502249326947,
+      "uniqueFps": 24.992502249326947,
+      "success": 100,
+      "scanned": 25,
+      "decoded": 25,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 3.944340809818594,
+      "workers": 2,
+      "utilization": 0.04718584424662453,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 553,
+      "decodeHeight": 552,
+      "area": "追跡",
+      "method": "zxing",
+      "limit": 0,
+      "level": 0
+    },
+    {
+      "fps": 21.907986456879573,
+      "acceptedFps": 17.924716191992378,
+      "cameraFps": 22.903804023101372,
+      "uniqueFps": 17.924716191992378,
+      "success": 91.48936170212765,
+      "scanned": 47,
+      "decoded": 43,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 2.98979462922709,
+      "workers": 2,
+      "utilization": 0.04013144791884283,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 562,
+      "decodeHeight": 562,
+      "area": "追跡",
+      "method": "grid",
+      "limit": 0,
+      "level": 0
+    },
+    {
+      "fps": 25.110486139012238,
+      "acceptedFps": 25.110486139012238,
+      "cameraFps": 24.106066693451748,
+      "uniqueFps": 25.110486139012238,
+      "success": 94.44444444444444,
+      "scanned": 72,
+      "decoded": 68,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 1.63292369508738,
+      "workers": 2,
+      "utilization": 0.033698272398601195,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 574,
+      "decodeHeight": 574,
+      "area": "追跡",
+      "method": "grid",
+      "limit": 0,
+      "level": 0
+    }
+  ]
+}
+
+== camera-fast ==
+env CAMERA_BENCH=1 python3 -B tests/camera.py
+Chromium 149.0.7827.0
+{
+  "ready": true,
+  "workerCount": 2,
+  "usedCallback": true,
+  "hadRegion": true,
+  "methods": {
+    "zxing": 134,
+    "grid": 42
+  },
+  "payloadBytes": 362,
+  "frames": 173,
+  "unique": 173,
+  "displayed": 180,
+  "seconds": 3.0075,
+  "drawFps": 59.85037406483791,
+  "uniqueFps": 57.52285951787199,
+  "before": 88,
+  "after": 85,
+  "track": "ended",
+  "errors": [],
+  "stats": [
+    {
+      "fps": 59.98200539838467,
+      "acceptedFps": 59.98200539838467,
+      "cameraFps": 59.98200539838467,
+      "uniqueFps": 59.98200539838467,
+      "success": 100,
+      "scanned": 60,
+      "decoded": 60,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 1.0495515923856589,
+      "workers": 2,
+      "utilization": 0.12611216635024342,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 562,
+      "decodeHeight": 562,
+      "area": "追跡",
+      "method": "grid",
+      "limit": 0,
+      "level": 0
+    },
+    {
+      "fps": 56.8465144110861,
+      "acceptedFps": 53.8545925999763,
+      "cameraFps": 56.8465144110861,
+      "uniqueFps": 53.8545925999763,
+      "success": 97.43589743589743,
+      "scanned": 117,
+      "decoded": 114,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 3.1254581362451175,
+      "workers": 2,
+      "utilization": 0.18629699810538183,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 572,
+      "decodeHeight": 572,
+      "area": "追跡",
+      "method": "zxing",
+      "limit": 0,
+      "level": 0
+    },
+    {
+      "fps": 58.16868919867752,
+      "acceptedFps": 58.16868919867752,
+      "cameraFps": 58.16868919867752,
+      "uniqueFps": 58.16868919867752,
+      "success": 98.28571428571429,
+      "scanned": 175,
+      "decoded": 172,
+      "dropped": 0,
+      "throttled": 0,
+      "ms": 2.9486260715984005,
+      "workers": 2,
+      "utilization": 0.11744057767558791,
+      "width": 1280,
+      "height": 720,
+      "trackFps": 60,
+      "decodeWidth": 576,
+      "decodeHeight": 576,
+      "area": "追跡",
+      "method": "zxing",
+      "limit": 0,
+      "level": 0
+    }
+  ]
+}
+
+== pages ==
+python3 -B tests/pages.py
+PASS local project URL, static publish list, subpath service worker, offline reload, both routes, raster round trip
+
+== settings ==
+python3 -B tests/settings.py --synthetic
+PASS offline settings, 5 viewports × 5 tabs, presets, role isolation, mock camera and validation
+PASS Chromium synthetic sensor, mixed format and exposure/focus changes, 60 FPS requested, 20 FPS configured
+
+== live ==
+python3 -B tests/live.py --baseline OLD_BUILD/dist/Lumen.html
+PASS unsupported camera format fallback, all workers unavailable, clean stop and recovery
+PASS live settings, preview toggle, rollback, device change, same receiver {'zxing': 24, 'grid': 52, 'quirc': 6}
+{"bytes": 89600, "duplex": "full", "v": 20, "ecc": "M", "goal": 15, "window": 512, "pause": false, "seconds": 10.33, "effective_KiB_s": 8.47, "initial": 139, "retransmit": 7, "hidden": 5, "first_burst_fps": 14.89, "unique_per_s": 13.46, "SHA256_OK": true, "external_requests": 0, "crc": 0, "methods": {"zxing": 50, "quirc": 7, "grid": 374}, "peak_workers": 2, "mean_worker_ms": 1.438, "recognized": 416, "attempts": 431}
+{"bytes": 29440, "duplex": "full", "v": 20, "ecc": "M", "goal": 30, "window": 512, "pause": false, "seconds": 2.282, "effective_KiB_s": 12.6, "initial": 46, "retransmit": 6, "hidden": 5, "first_burst_fps": 29.37, "unique_per_s": 20.16, "SHA256_OK": true, "external_requests": 0, "crc": 0, "methods": {"zxing": 123}, "peak_workers": 1, "mean_worker_ms": 4.395, "recognized": 106, "attempts": 123}
+PASS partial worker failure and broken quirc WASM, failover to ZXing
+{"bytes": 29440, "duplex": "full", "v": 20, "ecc": "M", "goal": 30, "window": 512, "pause": false, "seconds": 2.318, "effective_KiB_s": 12.41, "initial": 46, "retransmit": 5, "hidden": 5, "first_burst_fps": 30.09, "unique_per_s": 19.85, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 29440, "duplex": "full", "v": 20, "ecc": "M", "goal": 30, "window": 512, "pause": false, "seconds": 2.572, "effective_KiB_s": 11.18, "initial": 46, "retransmit": 6, "hidden": 5, "first_burst_fps": 28.5, "unique_per_s": 17.88, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+PASS old to new, new to old
+
+== preview ==
+python3 -B tests/preview.py
+PASS real QR import, incomplete/failed/verified SHA gate, COMPLETE, download, reset
+PASS UTF-8, Shift_JIS, UTF-16, CSV, JSON, inert HTML/JS/SVG/XML, 100 MiB paged text + copy
+PASS PNG, JPEG, WebP, GIF, dimensions, zoom, mobile fullscreen fallback
+PASS AVIF
+PASS .wav metadata, no autoplay, seek, muted playback/pause, volume
+PASS .mp3 metadata, no autoplay, seek, muted playback/pause, volume
+PASS .ogg metadata, no autoplay, seek, muted playback/pause, volume
+PASS .m4a metadata, no autoplay, seek, muted playback/pause, volume
+PASS .mp4 metadata, no autoplay, seek, muted playback/pause, volume
+PASS .webm metadata, no autoplay, seek, muted playback/pause, volume
+PASS PDF offline canvas + page change, inert OpenAction, size limit, invalid PDF and video fallback
+PASS ZIP, unknown, empty, oversized image, MIME mismatch, pending reset, object URL cleanup
+PASS offline file://, no HTTP(S) requests or page errors
+
+== preview-index ==
+env LUMEN_HTML=dist/index.html python3 -B tests/preview.py
+PASS real QR import, incomplete/failed/verified SHA gate, COMPLETE, download, reset
+PASS UTF-8, Shift_JIS, UTF-16, CSV, JSON, inert HTML/JS/SVG/XML, 100 MiB paged text + copy
+PASS PNG, JPEG, WebP, GIF, dimensions, zoom, mobile fullscreen fallback
+PASS AVIF
+PASS .wav metadata, no autoplay, seek, muted playback/pause, volume
+PASS .mp3 metadata, no autoplay, seek, muted playback/pause, volume
+PASS .ogg metadata, no autoplay, seek, muted playback/pause, volume
+PASS .m4a metadata, no autoplay, seek, muted playback/pause, volume
+PASS .mp4 metadata, no autoplay, seek, muted playback/pause, volume
+PASS .webm metadata, no autoplay, seek, muted playback/pause, volume
+PASS PDF offline canvas + page change, inert OpenAction, size limit, invalid PDF and video fallback
+PASS ZIP, unknown, empty, oversized image, MIME mismatch, pending reset, object URL cleanup
+PASS offline file://, no HTTP(S) requests or page errors
+

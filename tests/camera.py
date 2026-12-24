@@ -22,16 +22,17 @@ def run(browser):
             return route.fulfill(
                 content_type='text/html',
                 body='<!doctype html><video width="320" height="180" autoplay muted playsinline></video>')
-        if route.request.url == URL + 'reader.wasm':
-            return route.fulfill(content_type='application/wasm', body=(ROOT / 'vendor/reader.wasm').read_bytes())
+        if route.request.url in (URL + 'reader.wasm',URL + 'quirc.wasm'):
+            return route.fulfill(content_type='application/wasm', body=(ROOT/'vendor'/route.request.url.split('/')[-1]).read_bytes())
         attempted.append(route.request.url)
         return route.abort()
 
     page.route('**/*', fixture)
     page.goto(URL)
     page.add_script_tag(content=(ROOT / 'src/encode.js').read_text())
+    page.add_script_tag(content=(ROOT / 'src/settings.js').read_text())
     page.add_script_tag(content=(ROOT / 'src/camera.js').read_text())
-    worker_source = (ROOT / 'vendor/reader.js').read_text() + '\n' + (ROOT / 'src/decode-worker.js').read_text()
+    worker_source = '\n;\n'.join((ROOT/x).read_text() for x in ['vendor/reader.js','src/secondary.js','src/decode-worker.js'])
     result = page.evaluate("""async ({source,fast}) => {
         const workerURL = URL.createObjectURL(new Blob([source], {type:'text/javascript'}));
         const binary = new Uint8Array(await (await fetch('reader.wasm')).arrayBuffer());
@@ -40,6 +41,14 @@ def run(browser):
           return new Worker(workerURL);
         };
         globalThis.readerWasm = () => binary;
+        const alt=new Uint8Array(await (await fetch('quirc.wasm')).arrayBuffer());
+        globalThis.alternateWasm=()=>alt;
+        const methods={};
+        const result=OpticCamera.prototype._result;
+        OpticCamera.prototype._result=function(d,crop){
+          methods[d.method]=(methods[d.method]||0)+1;
+          return result.call(this,d,crop);
+        };
 
         // Move a real QR across the field of view. Each unique packet index
         // changes the payload. Remaining bytes are known for every image.
@@ -92,7 +101,7 @@ def run(browser):
               return;
             }
             frames.push(payload[0]);
-            seen.add(payload[0]);
+            const fresh=!seen.has(payload[0]);seen.add(payload[0]);return fresh;
           }
         });
         const t = setInterval(() => draw(serial), 33);
@@ -114,7 +123,7 @@ def run(browser):
         camera.stop();
         URL.revokeObjectURL(workerURL);
         return {
-          ready, workerCount, usedCallback, hadRegion,
+          ready, workerCount, usedCallback, hadRegion, methods,
           payloadBytes: bytes.length, frames: frames.length, unique: seen.size,
           displayed:serial, seconds:elapsed, drawFps:serial/elapsed, uniqueFps:seen.size/elapsed,
           before: [...seen].filter(f=>f<(fast?90:36)).length, after: [...seen].filter(f=>f>=(fast?90:36)).length,

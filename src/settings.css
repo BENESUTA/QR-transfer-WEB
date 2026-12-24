@@ -1,0 +1,137 @@
+/* Keep tabs and actions in reach while a long pane scrolls independently. */
+#settings {
+  width: min(534px, 94vw);
+  padding: 0;
+  overflow: hidden;
+  max-height: 94vh;
+  max-height: 94dvh;
+}
+#tuneForm {
+  --pad: clamp(15px, 4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  max-height: 93vh;
+  max-height: 93dvh;
+  padding-top: 16px;
+}
+#tuneForm > .sectionBar,
+#presetLine,
+#tuneForm > .ops {
+  margin: 0 var(--pad);
+}
+#presetLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 10px;
+  margin-block: 12px 15px;
+  color: var(--sub);
+}
+#presetLine select {
+  width: 66%;
+  max-width: 285px;
+  margin-top: 0;
+  background: var(--light);
+  color: var(--hover);
+  border-color: transparent;
+  font-weight: 600;
+}
+#tuneTabs {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+#tuneTabs button {
+  flex: 1;
+  min-height: 42px;
+  font-size: 13px;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+#tuneTabs [aria-selected='true'] {
+  color: var(--violet);
+  border-color: currentColor;
+}
+#tuneBody {
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  padding: 1px var(--pad) 15px;
+}
+#tuneBody .two {
+  align-items: flex-start;
+}
+#tuneBody label,
+#tuneBody select {
+  min-width: 0;
+}
+#tuneBody p:not(#capacity) {
+  font-size: 12px;
+  color: var(--sub);
+  margin-bottom: 0;
+}
+#tuneBody .tuneInfo {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  padding: 11px 13px;
+  background: #f5f6fb;
+  margin-top: 14px;
+}
+#trackControls small {
+  margin-left: 10px;
+  font-weight: 400;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+#tuneForm > .ops {
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+}
+#tuneForm select:disabled,
+#tuneForm input:disabled {
+  cursor: default;
+  background-color: #f6f7fa;
+  opacity: 0.65;
+}
+@media (max-width: 430px) {
+  #tuneBody .two {
+    gap: 9px;
+  }
+  #tuneBody select {
+    padding-inline: 6px;
+  }
+  #tuneTabs button {
+    font-size: 12px;
+  }
+  #tab-decode {
+    flex: 1.3;
+  }
+}
+@media (max-height: 540px) {
+  #tuneForm {
+    padding-top: 6px;
+  }
+  #tuneForm > .sectionBar {
+    margin-bottom: -38px;
+    justify-content: flex-end;
+    z-index: 1;
+    pointer-events: none;
+  }
+  #tuneForm .close {
+    pointer-events: auto;
+  }
+  #tuneForm h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #presetLine {
+    margin: 0 76px 0 var(--pad);
+  }
+  #tuneForm > .ops {
+    padding: 6px 0;
+  }
+}

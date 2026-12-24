@@ -6,6 +6,8 @@ const quick=process.argv.includes('--quick');
 const steps=[
  ['build.cjs'],
  ['tests/nack.cjs'],
+ ['tests/settings.cjs'],
+ ['tests/processing.cjs'],
  ['tests/protocol.cjs'],
  ['tests/encode.cjs','--no-bench'],
  ['tests/camera.cjs','--all'],

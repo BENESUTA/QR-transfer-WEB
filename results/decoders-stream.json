@@ -1,0 +1,519 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "repeat": 3,
+  "results": {
+    "ZXing": {
+      "V10M": {
+        "packets": 16,
+        "payloadBytes": 3136,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 29.959
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 23.848
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 18.57
+          }
+        ],
+        "meanCompletionMs": 24.126,
+        "validPacketsPerSecond": 663.194,
+        "verifiedKiBPerSecond": 126.939
+      },
+      "V20M": {
+        "packets": 16,
+        "payloadBytes": 10384,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 49.75
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 62.68
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 58.524
+          }
+        ],
+        "meanCompletionMs": 56.985,
+        "validPacketsPerSecond": 280.777,
+        "verifiedKiBPerSecond": 177.954
+      },
+      "V32M": {
+        "packets": 16,
+        "payloadBytes": 24336,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 111.947
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 104.564
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 92.824
+          }
+        ],
+        "meanCompletionMs": 103.112,
+        "validPacketsPerSecond": 155.172,
+        "verifiedKiBPerSecond": 230.484
+      },
+      "V40L": {
+        "packets": 16,
+        "payloadBytes": 46976,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 180.604
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 132.744
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 137.708
+          }
+        ],
+        "meanCompletionMs": 150.352,
+        "validPacketsPerSecond": 106.417,
+        "verifiedKiBPerSecond": 305.117
+      }
+    },
+    "quirc": {
+      "V10M": {
+        "packets": 16,
+        "payloadBytes": 3136,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 71.475
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 52.358
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 69.576
+          }
+        ],
+        "meanCompletionMs": 64.47,
+        "validPacketsPerSecond": 248.179,
+        "verifiedKiBPerSecond": 47.503
+      },
+      "V20M": {
+        "packets": 16,
+        "payloadBytes": 10384,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 120.672
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 124.714
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 106.813
+          }
+        ],
+        "meanCompletionMs": 117.4,
+        "validPacketsPerSecond": 136.287,
+        "verifiedKiBPerSecond": 86.377
+      },
+      "V32M": {
+        "packets": 16,
+        "payloadBytes": 24336,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 244.541
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 230.362
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 239.694
+          }
+        ],
+        "meanCompletionMs": 238.199,
+        "validPacketsPerSecond": 67.171,
+        "verifiedKiBPerSecond": 99.772
+      },
+      "V40L": {
+        "packets": 16,
+        "payloadBytes": 46976,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 309.05
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 418.125
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 393.6
+          }
+        ],
+        "meanCompletionMs": 373.592,
+        "validPacketsPerSecond": 42.828,
+        "verifiedKiBPerSecond": 122.794
+      }
+    },
+    "tracked": {
+      "V10M": {
+        "packets": 16,
+        "payloadBytes": 3136,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 13.346
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 5.948
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 4.07
+          }
+        ],
+        "meanCompletionMs": 7.788,
+        "validPacketsPerSecond": 2054.443,
+        "verifiedKiBPerSecond": 393.233
+      },
+      "V20M": {
+        "packets": 16,
+        "payloadBytes": 10384,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 16.044
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 11.249
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 15.377
+          }
+        ],
+        "meanCompletionMs": 14.223,
+        "validPacketsPerSecond": 1124.912,
+        "verifiedKiBPerSecond": 712.957
+      },
+      "V32M": {
+        "packets": 16,
+        "payloadBytes": 24336,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 30.645
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 43.005
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 26.898
+          }
+        ],
+        "meanCompletionMs": 33.516,
+        "validPacketsPerSecond": 477.384,
+        "verifiedKiBPerSecond": 709.083
+      },
+      "V40L": {
+        "packets": 16,
+        "payloadBytes": 46976,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 36.533
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 36.274
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 37.174
+          }
+        ],
+        "meanCompletionMs": 36.66,
+        "validPacketsPerSecond": 436.439,
+        "verifiedKiBPerSecond": 1251.353
+      }
+    },
+    "jsQR": {
+      "V10M": {
+        "packets": 16,
+        "payloadBytes": 3136,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 230.194
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 186.235
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 167.096
+          }
+        ],
+        "meanCompletionMs": 194.508,
+        "validPacketsPerSecond": 82.259,
+        "verifiedKiBPerSecond": 15.745
+      },
+      "V20M": {
+        "packets": 16,
+        "payloadBytes": 10384,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 570.588
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 848.026
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 521.134
+          }
+        ],
+        "meanCompletionMs": 646.583,
+        "validPacketsPerSecond": 24.745,
+        "verifiedKiBPerSecond": 15.683
+      },
+      "V32M": {
+        "packets": 16,
+        "payloadBytes": 24336,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1269.072
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 996.363
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1174.022
+          }
+        ],
+        "meanCompletionMs": 1146.486,
+        "validPacketsPerSecond": 13.956,
+        "verifiedKiBPerSecond": 20.729
+      },
+      "V40L": {
+        "packets": 16,
+        "payloadBytes": 46976,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1570.338
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1800.889
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 2151.767
+          }
+        ],
+        "meanCompletionMs": 1840.998,
+        "validPacketsPerSecond": 8.691,
+        "verifiedKiBPerSecond": 24.919
+      }
+    },
+    "ZBar": {
+      "V10M": {
+        "packets": 16,
+        "payloadBytes": 3136,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 71.868
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 64.82
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 61.889
+          }
+        ],
+        "meanCompletionMs": 66.192,
+        "validPacketsPerSecond": 241.72,
+        "verifiedKiBPerSecond": 46.267
+      },
+      "V20M": {
+        "packets": 16,
+        "payloadBytes": 10384,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 728.496
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 542.801
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 739.714
+          }
+        ],
+        "meanCompletionMs": 670.337,
+        "validPacketsPerSecond": 23.869,
+        "verifiedKiBPerSecond": 15.128
+      },
+      "V32M": {
+        "packets": 16,
+        "payloadBytes": 24336,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 2016.275
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1850.15
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 1887.437
+          }
+        ],
+        "meanCompletionMs": 1917.954,
+        "validPacketsPerSecond": 8.342,
+        "verifiedKiBPerSecond": 12.391
+      },
+      "V40L": {
+        "packets": 16,
+        "payloadBytes": 46976,
+        "complete": 3,
+        "runs": [
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 3128.571
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 3041.249
+          },
+          {
+            "valid": 16,
+            "verified": true,
+            "ms": 2878.928
+          }
+        ],
+        "meanCompletionMs": 3016.249,
+        "validPacketsPerSecond": 5.305,
+        "verifiedKiBPerSecond": 15.209
+      }
+    }
+  }
+}

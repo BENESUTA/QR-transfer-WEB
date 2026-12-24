@@ -19,7 +19,8 @@
     let d;
     try {
       d = decoder = new ImageReader();
-      await d.ready;
+      const ready = await d.ready;
+      const selected = (d.decoder === 'quirc' && ready.quirc) || !ready.zxing ? 'quirc-WASM' : 'ZXing-WASM';
       const bytes = Uint8Array.from({ length: 32768 }, (_, i) => (i + 17 * (i >>> 8)) & 255);
       const m = Wire.settings({
         sid: 75,
@@ -70,7 +71,9 @@
         m.count +
         ' 枚中 5 枚を再送し、32 KiBを復元しました。\n処理時間 ' +
         ms +
-        ' ms（端末内の画像テスト）';
+        ' ms（端末内の画像テスト・' +
+        selected +
+        '）';
     } catch (err) {
       if (decoder === d) msg.textContent = 'テスト失敗　' + err.message;
     } finally {

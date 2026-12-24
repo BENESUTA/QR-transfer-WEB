@@ -1,0 +1,107 @@
+> node build.cjs
+Offline HTML & PWA built from local files, 2151177 bytes
+> node tests/nack.cjs
+NACK: 5 modes, 600 randomized minimum-cost/fragment round trips, bounds and malformed inputs passed.
+> node tests/protocol.cjs
+PASS protocol: empty + tiny + all byte values, UTF-8 metadata, 32 layouts, compact wrap, 5/1000 selective, lost repeated & reordered multi-NACK, mixed sessions, CRC and SHA rejection
+> node tests/encode.cjs --no-bench
+All 1280 fixed-mask matrices match the independent qrcode 1.5.4 vector.
+Byte mode: 160/160 maximum-capacity symbols decoded, capacity + 1 rejected for all.
+Byte values 0..255, all masks, length and padding boundaries passed.
+> node tests/camera.cjs --all
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+Camera decoder passed: no fetch, malformed/blank frames, 320 rotated, off-centre maximum-size QR images including all octets.
+> node tests/optical.cjs --mib
+{"name":"空.bin","bytes":0,"packets":0,"qr":2,"repeat":0,"enc_ms":11.671,"raster_ms":0.687,"decode_ms":23.003,"total_ms":76.1,"SHA256_OK":true}
+{"name":"全バイト.bin","bytes":256,"packets":1,"qr":4,"repeat":0,"enc_ms":4.705,"raster_ms":1.527,"decode_ms":5.136,"total_ms":50.6,"SHA256_OK":true}
+{"name":"光学転送.txt","bytes":3000,"packets":5,"qr":8,"repeat":0,"enc_ms":2.529,"raster_ms":1.469,"decode_ms":12.024,"total_ms":136,"SHA256_OK":true}
+{"name":"最大容量.dat","bytes":2936,"packets":1,"qr":4,"repeat":0,"enc_ms":7.768,"raster_ms":1.431,"decode_ms":11.899,"total_ms":102.6,"SHA256_OK":true}
+{"name":"1MiB.bin","bytes":1048576,"packets":1616,"qr":1627,"repeat":5,"enc_ms":1.588,"raster_ms":0.266,"decode_ms":2.292,"total_ms":6857.3,"SHA256_OK":true}
+> node tests/protocol.cjs --large 1
+{"MiB":1,"packets":1660,"ms":76.7,"initialRSSMiB":37.1,"sampledPeakMiB":51,"sha256":true}
+> node tests/protocol.cjs --large 10
+{"MiB":10,"packets":16592,"ms":258.9,"initialRSSMiB":37.3,"sampledPeakMiB":63.3,"sha256":true}
+> node tests/protocol.cjs --large 100
+{"MiB":100,"packets":165914,"ms":1845,"initialRSSMiB":37.2,"sampledPeakMiB":153.8,"sha256":true}
+PASS all 9 steps on v24.24.0
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+Camera decoder passed: no fetch, malformed/blank frames, 8 rotated, off-centre maximum-size QR images including all octets.
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+v1H (205x165) mean ms, 16 iterations: ZXing WASM 1.015 / jsQR 2.323
+v10M (385x345) mean ms, 16 iterations: ZXing WASM 1.326 / jsQR 12.529
+v20Q (585x545) mean ms, 16 iterations: ZXing WASM 2.701 / jsQR 25.396
+v40L (985x945) mean ms, 16 iterations: ZXing WASM 8.221 / jsQR 117.254
+Camera decoder passed: no fetch, malformed/blank frames, 8 rotated, off-centre maximum-size QR images including all octets.
+Chromium 149.0.7827.0
+PASS file: offline single HTML, local raster test, NotAllowedError notice, capacity guard, cancel, responsive widths
+PASS PWA: service worker installed, local HTTP server stopped, offline reload and byte loopback
+{"bytes": 0, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 0.252, "effective_KiB_s": 0.0, "initial": 0, "retransmit": 0, "hidden": 0, "first_burst_fps": null, "unique_per_s": 0.0, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 2, "duplex": "full", "v": 1, "ecc": "H", "goal": 10, "window": 512, "pause": false, "seconds": 1.083, "effective_KiB_s": 0.0, "initial": 2, "retransmit": 1, "hidden": 1, "first_burst_fps": null, "unique_per_s": 1.85, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 24576, "duplex": "full", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": true, "seconds": 3.762, "effective_KiB_s": 6.38, "initial": 38, "retransmit": 5, "hidden": 5, "first_burst_fps": null, "unique_per_s": 10.1, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 30000, "duplex": "half", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": false, "seconds": 4.808, "effective_KiB_s": 6.09, "initial": 47, "retransmit": 5, "hidden": 5, "first_burst_fps": 23.88, "unique_per_s": 9.77, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 160000, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 5.457, "effective_KiB_s": 28.64, "initial": 247, "retransmit": 23, "hidden": 5, "first_burst_fps": 59.5, "unique_per_s": 45.27, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 192000, "duplex": "full", "v": 32, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 3.96, "effective_KiB_s": 47.35, "initial": 127, "retransmit": 17, "hidden": 5, "first_burst_fps": 57.48, "unique_per_s": 32.07, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"chromium": "149.0.7827.0", "v": 10, "e": "M", "payload": 196, "canvas": 520, "encode_ms": 0.5188, "draw_submit_ms": 0.0275, "wasm_ms": 2.895, "frames": 192, "seconds": 3.1823, "display_fps": 60.0195}
+{"chromium": "149.0.7827.0", "v": 20, "e": "M", "payload": 649, "canvas": 525, "encode_ms": 1.5863, "draw_submit_ms": 0.0563, "wasm_ms": 3.065, "frames": 192, "seconds": 3.1839, "display_fps": 59.9893}
+{"chromium": "149.0.7827.0", "v": 32, "e": "M", "payload": 1521, "canvas": 612, "encode_ms": 3.3838, "draw_submit_ms": 0.125, "wasm_ms": 4.08, "frames": 192, "seconds": 3.1969, "display_fps": 59.7454}
+{"chromium": "149.0.7827.0", "v": 40, "e": "L", "payload": 2936, "canvas": 740, "encode_ms": 5.2, "draw_submit_ms": 0.1738, "wasm_ms": 6.235, "frames": 192, "seconds": 3.18, "display_fps": 60.0629}
+Chromium 149.0.7827.0
+{
+  "ready": true,
+  "workerCount": 2,
+  "usedCallback": true,
+  "hadRegion": true,
+  "payloadBytes": 362,
+  "frames": 69,
+  "unique": 69,
+  "displayed": 72,
+  "seconds": 2.9139000000000235,
+  "drawFps": 24.709152681972416,
+  "uniqueFps": 23.679604653556897,
+  "before": 35,
+  "after": 34,
+  "track": "ended",
+  "errors": [],
+  "stats": [
+    {
+      "fps": 24.992502249326947,
+      "acceptedFps": 24.992502249326947,
+      "cameraFps": 24.992502249326947,
+      "success": 100,
+      "scanned": 25,
+      "decoded": 25,
+      "dropped": 0,
+      "ms": 5.543032743905915,
+      "workers": 2,
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "fps": 24.00240024002344,
+      "acceptedFps": 21.00210021002051,
+      "cameraFps": 24.00240024002344,
+      "success": 93.87755102040816,
+      "scanned": 49,
+      "decoded": 46,
+      "dropped": 0,
+      "ms": 3.0948452479683377,
+      "workers": 2,
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "fps": 22.99770022997754,
+      "acceptedFps": 22.99770022997754,
+      "cameraFps": 22.99770022997754,
+      "success": 95.83333333333333,
+      "scanned": 72,
+      "decoded": 69,
+      "dropped": 0,
+      "ms": 3.7764772580841997,
+      "workers": 2,
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}
+PASS local project URL, static publish list, subpath service worker, offline reload, both routes, raster round trip

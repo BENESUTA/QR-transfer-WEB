@@ -35,10 +35,11 @@
   // Decodes a raster from file input and the local loopback tool through the
   // same WebAssembly worker that is used by the live cameras.
   class ImageReader {
-    constructor() {
+    constructor(decoder = ImageReader.choice) {
+      this.decoder = decoder;
       this.worker = makeWorker('decode');
       this.id = 0;
-      this.ready = this.exchange({ type: 'init', wasm: readerWasm() });
+      this.ready = this.exchange({ type: 'init', wasm: readerWasm(), quirc: globalThis.alternateWasm?.() });
     }
     exchange(request, transfer = []) {
       return new Promise((resolve, reject) => {
@@ -53,7 +54,9 @@
       await this.ready;
       const { width, height } = canvas;
       const rgba = canvas.getContext('2d').getImageData(0, 0, width, height).data;
-      return this.exchange({ type: 'frame', width, height, rgba, id: ++this.id }, [rgba.buffer]);
+      return this.exchange({ type: 'frame', width, height, rgba, decoder: this.decoder, id: ++this.id }, [
+        rgba.buffer
+      ]);
     }
     stop() {
       this.worker.terminate();

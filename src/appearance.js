@@ -80,12 +80,43 @@
   const rxLabels = ['受信パケット', '欠損 / 破損', '読み取り成功率', '実効受信速度', '残り時間'];
   const sendInfo = ['受信確認済み', '目標 / 設定 FPS', '応答読取 / 秒', '応答の読取成功率', '経過時間'];
   const rxInfo = ['重複パケット', 'カメラ FPS', 'QR 読取 / 秒', 'デコード時間', '経過時間'];
+  const details = (send) => [
+    '希望解像度',
+    '映像サイズ',
+    '希望 / 機器 FPS',
+    send ? 'カメラ FPS' : '有効 DATA / 秒',
+    '試行 / 上限 FPS',
+    '使用中のデコーダー',
+    '処理サイズ',
+    '探索範囲',
+    'ワーカー稼働率',
+    '稼働 / 指定数',
+    '処理待ちで省略',
+    '頻度制限で省略',
+    send ? 'デコード時間' : '再送要求枚数',
+    '直近の欠損率',
+    send ? '有効応答 / 秒' : '読取成功 / 試行'
+  ];
   const row = (arr) => arr.map((s) => '<div><small>' + s + '</small><b></b></div>').join('');
   function metrics(role) {
     $('numbers').innerHTML = row(role === 'send' ? sendLabels : rxLabels);
-    $('detailsGrid').innerHTML = row(role === 'send' ? sendInfo : rxInfo);
+    $('detailsGrid').innerHTML = row([...(role === 'send' ? sendInfo : rxInfo), ...details(role === 'send')]);
   }
-  function update({ role, tx, rx, file, conf, fps, rate, seconds, stats, hashing }) {
+  function update({
+    role,
+    tx,
+    rx,
+    file,
+    conf,
+    fps,
+    rate,
+    seconds,
+    stats,
+    hashing,
+    camera,
+    lastLoss,
+    requestedAgain
+  }) {
     const send = role === 'send',
       m = send ? tx?.m : rx?.m;
     const count = m?.count ?? (send && file ? Math.ceil(file.size / conf.chunk) : 0);
@@ -107,6 +138,26 @@
           (stats.ms || 0).toFixed(1) + ' ms',
           eta(seconds)
         ];
+    const pair = (w, h) => (w && h ? w + ' × ' + h : '—');
+    const hz = (v) => (Number.isFinite(v) ? v.toFixed(1) : '—');
+    const method = { grid: 'quirc 追跡', quirc: 'quirc', zxing: 'ZXing' };
+    info.push(
+      camera.width ? pair(camera.width, camera.height) : '自動',
+      pair(stats.width, stats.height),
+      (camera.fps || '自動') + ' / ' + hz(stats.trackFps),
+      hz(send ? stats.cameraFps : stats.uniqueFps),
+      hz(stats.fps) + ' / ' + (stats.limit || '自動'),
+      method[stats.method] || '—',
+      pair(stats.decodeWidth, stats.decodeHeight),
+      stats.area || '—',
+      stats.workers ? (100 * stats.utilization).toFixed(1) + '%' : '—',
+      (stats.workers || '—') + ' / ' + (camera.workers || '自動'),
+      f(stats.dropped || 0),
+      f(stats.throttled || 0),
+      send ? hz(stats.ms) + ' ms' : f(requestedAgain),
+      lastLoss === null ? '—' : (lastLoss * 100).toFixed(1) + '%',
+      send ? hz(stats.uniqueFps) : f(stats.decoded || 0) + ' / ' + f(stats.scanned || 0)
+    );
     const speedLabel = size(speed).replace(' ', ' <span>') + '/s</span>';
     const numbers = [
       f((send ? tx?.sent : got) || 0) + ' <span>/ ' + f(count) + '</span>',
