@@ -957,7 +957,7 @@ dialog label {
   margin-top: 14px;
   flex: 1;
 }
-dialog input:not([type='checkbox']),
+dialog input[type='number'],
 dialog select {
   width: 100%;
   margin-top: 6px;
@@ -966,6 +966,16 @@ dialog select {
   background: white;
   padding: 9px 11px;
   font-size: 15px;
+}
+/* The native track and thumb must share the same horizontal bounds. */
+dialog input[type='range'] {
+  display: block;
+  clear: both;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 dialog input,
 dialog select {
@@ -1317,7 +1327,7 @@ body.focused {
   dialog {
     padding: 20px;
   }
-  dialog input:not([type='checkbox']),
+  dialog input[type='number'],
   dialog select {
     font-size: 16px;
   }
