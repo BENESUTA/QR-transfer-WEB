@@ -12,9 +12,14 @@
     window: 512,
     scale: 100,
     adaptive: true,
-    facing: 'user',
     duplex: 'full'
   });
+  const cameras = { send: CameraSettings.defaults('send'), receive: CameraSettings.defaults('receive') };
+  let camTicket = 0,
+    changing = false,
+    lastLoss = null,
+    requestedAgain = 0;
+  const current = () => cameras[role];
   let config = defaultConfig(),
     role = 'send',
     file = null,
@@ -82,6 +87,8 @@
     ended = null;
     fps = 0;
     frameTimes = [];
+    lastLoss = null;
+    requestedAgain = 0;
     rate = config.fps;
   }
   function elapsed() {
@@ -94,7 +101,21 @@
     if (frameTimes.length > 1) {
       fps = ((frameTimes.length - 1) * 1000) / (frameTimes[frameTimes.length - 1] - frameTimes[0]);
     } else if (!ended && (!running || paused || tx?.state !== 'stream')) fps = 0;
-    UI.update({ role, tx, rx, file, conf: config, fps, rate, seconds: elapsed(), stats, hashing });
+    UI.update({
+      role,
+      tx,
+      rx,
+      file,
+      conf: config,
+      fps,
+      rate,
+      seconds: elapsed(),
+      stats,
+      hashing,
+      camera: current(),
+      lastLoss,
+      requestedAgain
+    });
   }
   async function power() {
     if (document.hidden || !navigator.wakeLock || wake || paused || (!running && !camera?.active)) return;
@@ -121,13 +142,15 @@
     const on = !!camera?.active,
       text = camBusy ? '準備中' : on ? 'オン' : 'オフ';
     $('camFlag').classList.toggle('active', on);
-    $('camState').textContent = (on ? (config.facing === 'user' ? '前面 ・ ' : '背面 ・ ') : '') + text;
+    const facing = camera?.track?.getSettings?.().facingMode || current().facing;
+    $('camState').textContent =
+      (on ? (facing === 'user' ? '前面 ・ ' : facing === 'environment' ? '背面 ・ ' : '') : '') + text;
     const title = camBusy ? '起動を中止' : on ? 'カメラを停止' : 'カメラを開始';
     setButton($('toggleCamera'), on ? 'off' : 'cam', title);
     setButton($('readCamera'), 'cam', title);
     show('readCamera', !on && !terminal);
     show('cameraOff', !on);
-    $('video').style.transform = config.facing === 'user' ? 'scaleX(-1)' : '';
+    $('monitor').style.transform = $('video').style.transform = facing === 'user' ? 'scaleX(-1)' : '';
     if (!send()) {
       $('stage').classList.toggle('live', on);
       if (!rx?.m)
@@ -136,12 +159,14 @@
           on ? '送信側のQRコード全体を映してください' : 'カメラを開始し、送信端末の画面を映してください',
           on
         );
-      else if (!on && rx.state === 'receiving') state('一時停止中', 'カメラを開始すると続きから受信します', false);
+      else if (!on && rx.state === 'receiving')
+        state('一時停止中', 'カメラを開始すると続きから受信します', false);
       else if (on && rx.state === 'receiving') state('受信中', '送信側のQRコード全体を映してください');
     }
     if (!on && !running) release();
   }
   function stopCamera() {
+    ++camTicket;
     camera?.stop();
     camBusy = false;
     statusCamera();
@@ -152,21 +177,54 @@
     camBusy = true;
     stats = {};
     statusCamera();
-    const owner = camera;
-    await owner.start(config.facing);
-    if (camera !== owner) return;
+    const owner = camera,
+      ticket = ++camTicket;
+    const started = await owner.start(current());
+    if (camera !== owner || ticket !== camTicket) return;
+    if (!started) return false;
     camBusy = false;
     statusCamera();
     power();
+    return true;
   }
   function toggleCamera() {
     if (camBusy || camera?.active) stopCamera();
     else startCamera();
   }
+  async function setCamera(next, force = false) {
+    if (changing) return;
+    const previous = current(),
+      owner = camera;
+    const active = camera.active;
+    changing = true;
+    $('settingsBtn').disabled = true;
+    try {
+      if (camBusy || ((force || active) && previous.facing !== next.facing)) {
+        stopCamera();
+        cameras[role] = next;
+        // Release the old lens first for devices that cannot open two cameras.
+        if ((await startCamera()) === false && owner === camera && active) {
+          const problem = $('warning').textContent;
+          cameras[role] = previous;
+          if (await startCamera()) warn(problem + ' 直前のカメラに戻しました。');
+        }
+      } else {
+        if (active && !(await owner.configure(next))) return;
+        if (owner === camera) cameras[role] = next;
+      }
+    } catch (error) {
+      if (owner === camera) warn(error.message);
+    } finally {
+      changing = false;
+      $('settingsBtn').disabled = false;
+      ImageReader.choice = current().decoder;
+      statusCamera();
+      report();
+    }
+  }
   function flip() {
-    config.facing = config.facing === 'user' ? 'environment' : 'user';
-    stopCamera();
-    startCamera();
+    const front = (camera.track?.getSettings?.().facingMode || current().facing) === 'user';
+    setCamera({ ...current(), facing: front ? 'environment' : 'user', advanced: {} }, true);
   }
   $('flipSmall').onclick = $('flipBtn').onclick = flip;
   $('readCamera').onclick = $('toggleCamera').onclick = toggleCamera;
@@ -270,7 +328,7 @@
     show('halfTools', false);
     streamLabel();
     frameTimes = [];
-    next = clock() + 80;
+    next = clock() + (half() ? 80 : 40);
     fill();
     $('focusAction').textContent = '一時停止';
   }
@@ -304,7 +362,14 @@
     }
     if (r.op === 'hash') {
       const sid = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-      const m = settings({ ...config, sid, size: file.size, hash: r.digest, name: file.name, mime: file.type });
+      const m = settings({
+        ...config,
+        sid,
+        size: file.size,
+        hash: r.digest,
+        name: file.name,
+        mime: file.type
+      });
       tx = new Sender(m);
       hashing = false;
       pulse = 0;
@@ -353,7 +418,8 @@
           fatal(err.message);
         }
       };
-      encoder.onerror = () => fatal('QR生成処理を起動できません。ブラウザの独立したタブで開き直してください。');
+      encoder.onerror = () =>
+        fatal('QR生成処理を起動できません。ブラウザの独立したタブで開き直してください。');
       encoder.postMessage({ op: 'hash', file });
     } catch (err) {
       fatal(err.message);
@@ -398,7 +464,9 @@
   function waiting() {
     state(
       '応答待ち',
-      half() ? '受信側の「応答を表示中」または「受信完了」で向きを入れ替えます' : '受信側の応答QRを確認しています'
+      half()
+        ? '受信側の「応答を表示中」または「受信完了」で向きを入れ替えます'
+        : '受信側の応答QRを確認しています'
     );
   }
   function drawTx(t) {
@@ -417,7 +485,7 @@
       if (next < t - 1.2) next = t + spacing;
       if (tx.state === 'wait') {
         waiting();
-        deadline = t + Math.max(95, spacing);
+        deadline = t + Math.max(half() ? 95 : 50, spacing);
         pulse = 0;
         tx.beacon = tx.endPacket();
       }
@@ -484,6 +552,7 @@
       return;
     }
     if (event.kind === 'stream') {
+      if (event.loss !== undefined) lastLoss = event.loss;
       if (config.adaptive && event.loss !== undefined) {
         if (event.loss > 0.16)
           rate = Math.max(Math.min(4, config.fps), Math.floor(rate * Math.max(0.48, 1 - event.loss * 0.84)));
@@ -496,6 +565,7 @@
   function clearReceiver() {
     importEpoch++;
     clearTimeout(ackTimer);
+    FilePreview.clear();
     rx = new Receiver();
     document.body.classList.remove('linked');
     resetClock();
@@ -573,7 +643,7 @@
     $('verified').textContent = ok ? 'SHA-256 一致' : '検証失敗';
     $('verified').classList.toggle('active', ok);
     if (ok) {
-      url = URL.createObjectURL(rx.file);
+      url = URL.createObjectURL(rx.file.slice(0, rx.file.size, 'application/octet-stream'));
       const link = $('download');
       link.href = url;
       link.download = rx.m.name.replace(/[\/\\\x00-\x1f\x7f]/g, '_');
@@ -590,6 +660,8 @@
     if (showing === 'stage') focusPanel();
     drawRx(clock());
     report();
+    if (ok)
+      FilePreview.show(rx.file, rx.m).catch(() => warn('プレビューを開けません。ファイルは保存できます。'));
   }
   function inputRx(a) {
     const result = rx.input(a);
@@ -603,30 +675,47 @@
       $('rxSize').textContent = size(m.size) + ' ・ ' + (m.mime || '種類不明');
       $('verified').textContent = '検証待ち';
       $('stageDetail').textContent = 'V' + m.v + ' · ' + m.e;
-      state('受信中', half() ? '送信側でデータ表示を開始してください' : '送信側のQRコード全体を映してください');
+      state(
+        '受信中',
+        half() ? '送信側でデータ表示を開始してください' : '送信側のQRコード全体を映してください'
+      );
       if (rx.state === 'done' || rx.state === 'error') return finishedRx();
     }
     if (result === 'end') {
       const target = rx;
-      ackTimer = setTimeout(() => {
-        if (rx !== target || rx.state !== 'receiving') return;
-        try {
-          rx.closeRound();
-        } catch {
-          rx.fail(2);
-          finishedRx();
-          return;
-        }
-        drawRx(clock());
-      }, 145);
+      ackTimer = setTimeout(
+        () => {
+          if (rx !== target || rx.state !== 'receiving') return;
+          try {
+            const span = rx.end - rx.start;
+            const result = rx.closeRound();
+            lastLoss = span ? rx.missing / span : 0;
+            if (result === 'nack') requestedAgain += rx.missing;
+          } catch {
+            rx.fail(2);
+            finishedRx();
+            return;
+          }
+          drawRx(clock());
+          // Give older worker results a chance to land before freezing the NACK.
+        },
+        half() ? 145 : Math.min(145, Math.max(32, (camera.avg || 0) * 3))
+      );
     }
     if (result === 'data' && half() && $('stateLabel').textContent !== '受信中')
       state('受信中', 'このまま送信側のQRを映してください');
     if (result === 'done' || result === 'error') finishedRx();
   }
   function receiveBytes(bytes) {
-    if (send()) inputTx(bytes);
-    else inputRx(bytes);
+    if (send()) {
+      const count = tx?.confirmed,
+        round = tx?.round;
+      inputTx(bytes);
+      return tx?.confirmed > count || tx?.round > round;
+    }
+    const count = rx.received;
+    inputRx(bytes);
+    return rx.received > count;
   }
   function tick(t) {
     try {
@@ -663,7 +752,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && showing) focusPanel();
   });
-  for (const el of document.querySelectorAll('dialog .close')) el.onclick = () => el.closest('dialog').close();
+  for (const el of document.querySelectorAll('dialog .close'))
+    el.onclick = () => el.closest('dialog').close();
   function confirmDiscard(fn) {
     if (!locked()) return fn();
     afterConfirm = fn;
@@ -681,7 +771,13 @@
     $('payload').max = max;
     $('payload').placeholder = '自動（' + max + ' B）';
     $('capacity').textContent =
-      '容量 ' + bytes + ' B − ' + (compact ? '短縮形式 6' : 'ヘッダー等 17') + ' B ＝ 最大 ' + max + ' B / 枚';
+      '容量 ' +
+      bytes +
+      ' B − ' +
+      (compact ? '短縮形式 6' : 'ヘッダー等 17') +
+      ' B ＝ 最大 ' +
+      max +
+      ' B / 枚';
     if (+$('payload').value > max) $('payload').value = max;
   }
   function form(c) {
@@ -692,8 +788,7 @@
       fps: c.fps,
       batch: c.window,
       scale: c.scale,
-      duplex: c.duplex,
-      facing: c.facing
+      duplex: c.duplex
     }))
       $(id).value = val;
     $('adaptive').checked = c.adaptive;
@@ -704,20 +799,21 @@
   $('scale').oninput = () => {
     $('scaleOut').textContent = $('scale').value + '%';
   };
-  $('duplex').onchange = () => {
-    $('facing').value = $('duplex').value === 'half' ? 'environment' : 'user';
-  };
   $('settingsBtn').onclick = () => {
     form(config);
+    CameraSettings.open(role, current(), camera.track);
     $('encodeOptions').disabled = locked() || !send();
     $('duplex').disabled = locked();
     $('defaults').disabled = locked();
     $('settingNote').textContent = locked()
-      ? '転送中はカメラと表示サイズのみ変更できます。'
+      ? '転送中もカメラ、デコード、性能、表示サイズを変更できます。'
       : '読み取りにくい場合は、バージョンやFPSを下げてください。';
     $('settings').showModal();
   };
-  $('defaults').onclick = () => form(defaultConfig());
+  $('defaults').onclick = () => {
+    form(defaultConfig());
+    CameraSettings.open(role, CameraSettings.defaults(role), camera.track);
+  };
   function applyConfig() {
     const c = config;
     c.chunk = c.requested || limits(c.v, c.e).max;
@@ -737,14 +833,15 @@
         : '受信側の応答QRを読み取り、欠損したデータを再送します。'
       : half()
         ? '送信側の画面を映し、応答時に端末の向きを入れ替えてください。'
-        : '前面カメラに送信側のQRコード全体が収まるようにしてください。';
+        : '送信側のQRコード全体がカメラに収まるようにしてください。';
     document.documentElement.style.setProperty('--scale', c.scale + '%');
     document.documentElement.style.setProperty('--qty', c.scale);
   }
   $('tuneForm').onsubmit = (e) => {
     e.preventDefault();
-    const changed = config.facing !== $('facing').value;
-    config.facing = $('facing').value;
+    const next = CameraSettings.read();
+    const oldChunk = config.chunk;
+    warn('');
     config.scale = +$('scale').value;
     if (!locked()) {
       config.duplex = $('duplex').value;
@@ -761,11 +858,8 @@
     }
     $('settings').close();
     applyConfig();
-    if (changed && (camera.active || camBusy)) {
-      stopCamera();
-      startCamera();
-    }
-    if (send() && file && !running) select(file);
+    if (send() && file && !running && oldChunk !== config.chunk) select(file);
+    setCamera(next);
     report();
   };
 
@@ -830,10 +924,18 @@
     $('title').textContent = send() ? 'ファイルを送信' : 'ファイルを受信';
     document.title = 'Lumen | ' + $('title').textContent;
     $('cameraTitle').textContent = send() ? '応答用カメラ' : '受信用カメラ';
-    $(send() ? 'thumbnail' : 'videoMount').prepend($('video'));
+    $(send() ? 'thumbnail' : 'videoMount').prepend($('video'), $('monitor'), $('monitorOff'));
+    ImageReader.choice = current().decoder;
     camera = new OpticCamera({
       video: $('video'),
-      maxScanFps: send() ? 10 : 0,
+      monitor: $('monitor'),
+      monitorOff: $('monitorOff'),
+      onNotice: warn,
+      telemetry: () => ({
+        version: send() ? 0 : rx?.m?.v,
+        streaming: tx?.state === 'stream' && !paused,
+        loss: send() ? lastLoss : (rx?.missing || 0) / Math.max(1, rx?.highest - rx?.start)
+      }),
       onBytes: receiveBytes,
       onStats: (s) => {
         stats = s;
@@ -883,9 +985,13 @@
     navigate(r);
   });
   addEventListener('pagehide', () => {
+    FilePreview.clear();
     if (running && !paused && !hashing) pause();
     stopCamera();
     release();
+  });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && !send() && rx.state === 'done') FilePreview.show(rx.file, rx.m);
   });
   addEventListener('beforeunload', (e) => {
     if (running || rx?.state === 'receiving') {

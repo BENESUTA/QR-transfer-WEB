@@ -89,7 +89,8 @@ def launch(p):
     exe=os.environ.get('CHROMIUM')
     return p.chromium.launch(executable_path=exe or None,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
 
-def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', rate=60, window=512):
+def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', rate=60, window=512,
+         *, before=None, during=None, rx_html=None, instrument=False):
     ctx=browser.new_context(viewport={'width':1840,'height':1000},accept_downloads=True)
     page=ctx.new_page()
     errors=[];unexpected=[]
@@ -99,7 +100,8 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
         if url==BASE:
             return r.fulfill(content_type='text/html',body='<body style="margin:0;display:flex"><iframe width="900" height="990" name="tx" src="send"></iframe><iframe width="900" height="990" name="rx" src="receive#receive"></iframe></body>')
         if url in [BASE+'send',BASE+'receive']:
-            return r.fulfill(content_type='text/html; charset=utf-8',body=HTML)
+            body=rx_html if rx_html and url==BASE+'receive' else HTML
+            return r.fulfill(content_type='text/html; charset=utf-8',body=body)
         unexpected.append(url);return r.abort()
     page.route('**/*',route)
     page.set_default_timeout(5500)
@@ -107,6 +109,21 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
     tx=page.frame(name='tx');rx=page.frame(name='rx')
     assert tx and rx
     page.evaluate(OPTICS,{'half':half,'losses':[1,8,15,21,30]})
+    if instrument:
+        page.evaluate("""() => {
+          const p=frames[1].OpticCamera.prototype, run=p._result;
+          log.readers={};log.elapsed=0;log.attempts=0;log.hits=0;log.pool=0;
+          p._result=function(data,crop){
+            const name=data.method||'zxing';
+            log.readers[name]=(log.readers[name]||0)+1;
+            log.elapsed+=data.ms;
+            log.attempts++;
+            log.pool=Math.max(log.pool,this.slots.length);
+            if(data.bytes)log.hits++;
+            return run.call(this,data,crop);
+          };
+        }""")
+    if before:before(page,tx,rx)
     for side in [tx,rx]:
         side.click('#settingsBtn')
         if half:side.select_option('#duplex','half')
@@ -120,6 +137,7 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
     filename='テスト データ.bin'
     tx.set_input_files('#file',dict(name=filename,mimeType='application/octet-stream',buffer=raw))
     tx.click('#start')
+    if during:during(page,tx,rx)
     if half and nbytes:
         rx.locator('#rxQR:visible').wait_for()
         tx.click('#advance')
@@ -164,6 +182,10 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
                 first_burst_fps=round(1000*(len(burst)-1)/(burst[-1][0]-burst[0][0]),2) if len(burst)>2 and not pause else None,
                 unique_per_s=round(len(log['recv'])/elapsed,2),
                 SHA256_OK=True,external_requests=len(unexpected),crc=log['crc'])
+    if instrument:
+        result.update(methods=log['readers'],peak_workers=log['pool'],
+                      mean_worker_ms=round(log['elapsed']/log['attempts'],3),
+                      recognized=log['hits'],attempts=log['attempts'])
     assert len(log['recv'])==len(first)
     assert set(log['drops']).issubset({i[1] for i in retry})
     ctx.close()

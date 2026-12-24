@@ -96,7 +96,7 @@
    <section class="card" id="controlPanel">
     <div class="sectionBar"><h2 id="cameraTitle">応答用カメラ</h2><span class="status" id="camFlag"><b class="dot"></b><span id="camState">オフ</span></span></div>
     <div class="camBody">
-     <div id="thumbnail" class="sendOnly"><video id="video" autoplay playsinline muted></video><i data-i="off" id="cameraOff"></i></div>
+     <div id="thumbnail" class="sendOnly"><video id="video" autoplay playsinline muted></video><canvas id="monitor" hidden aria-hidden="true"></canvas><span id="monitorOff" hidden>映像表示オフ</span><i data-i="off" id="cameraOff"></i></div>
      <div class="camRight">
       <p id="cameraHint">受信側の応答QRを読み取り、欠損したデータを再送します。</p>
       <div class="cameraTools"><button id="toggleCamera" class="link"><i data-i="cam"></i>カメラを開始</button><button class="iconBtn" id="flipSmall" title="カメラ切替" aria-label="カメラを切り替え"><i data-i="flip"></i></button><button class="secondary receiveOnly" id="resetRx">リセット</button></div>
@@ -105,6 +105,7 @@
    </section>
   </div>
  </div>
+ <section id="preview" hidden></section>
  <section class="card metrics" id="metrics">
   <div class="sectionBar"><h2><i data-i="heart"></i>転送状況</h2><strong id="percent">0%</strong></div>
   <progress id="progress" max="1" value="0" aria-label="受信確認済みの割合"></progress>
@@ -138,9 +139,11 @@
  <h3>2　画面とカメラを合わせる</h3>
  <p>全二重では前面カメラを使い、両画面を向かい合わせます。送信ファイルを選んで開始し、相手のQRの白い余白まで映るよう距離と明るさを調整します。送信側でもカメラが起動します。</p>
  <h3>3　完了の応答を読み取る</h3>
- <p>不足分は自動で再送されます。受信側の「SHA-256 一致」を確認し、送信側が完了するまで応答QRを見せます。受信側でダウンロードしてください。</p>
+ <p>不足分は自動で再送されます。受信側の「SHA-256 一致」を確認し、送信側が完了するまで応答QRを見せます。完了後は受信側で保存やプレビューができます。</p>
  <h3>背面カメラで交互に読み取る場合</h3>
  <p>両方で通信設定を「半二重」にします。受信側で最初のQRを読み取ったら、送信側で「データ表示に進む」を押します。受信側に「応答を表示中」か「受信完了」が出たら向きを入れ替え、送信側で応答QRを読みます。次の区間は元の向きに戻してから開始します。</p>
+ <h3>カメラと読み取りの調整</h3>
+ <p>通信設定でプリセットを選べます。発熱時は「省電力」、細かいQRが読めない場合は「高密度 QR」を試してください。送信と受信の設定は別々です。「通信の詳細」で実際の映像サイズや読み取り速度を確認できます。</p>
  <h3>カメラを開けない場合</h3>
  <p>プレビューを閉じ、SafariやChromeの独立したタブで開いてください。HTTPS または同じ端末の localhost を使い、OSとブラウザ両方で許可します。端末内の「動作テスト」はカメラ不要です。</p>
  <p>高速で切り替わる画面に敏感な方は、FPSを下げて画面を直視しないでください。QRには暗号化していない内容が入ります。第三者から見えない場所で使い、送信元を確認してからファイルを開いてください。</p>
