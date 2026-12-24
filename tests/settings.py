@@ -10,11 +10,33 @@ SIZES = [(320, 560), (390, 736), (640, 320), (768, 1024), (1100, 880)]
 TABS = ['comm', 'camera', 'decode', 'performance', 'advanced']
 
 
+def slider_endpoints(page):
+    slider = page.locator('#scale')
+    # Native thumbs use the content box, so text-field padding can leave
+    # a visible track tail even when the value has reached an endpoint.
+    assert slider.evaluate("""el => {
+        const style = getComputedStyle(el);
+        const label = el.parentElement.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return ['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth']
+            .every(k => parseFloat(style[k]) === 0) &&
+            Math.abs(box.left - label.left) < 1 && Math.abs(box.right - label.right) < 1;
+    }""")
+    slider.scroll_into_view_if_needed()
+    box = slider.bounding_box()
+    for x, value in [(1, '45'), (box['width'] - 1, '100')]:
+        page.mouse.click(box['x'] + x, box['y'] + box['height'] / 2)
+        assert slider.input_value() == value
+        assert page.inner_text('#scaleOut') == value + '%'
+
+
 def responsive(page):
     for width, height in SIZES:
         page.set_viewport_size(dict(width=width, height=height))
         for name in TABS:
             page.click('#tab-' + name)
+            if name == 'comm':
+                slider_endpoints(page)
             assert page.locator('#pane-' + name).is_visible()
             assert page.locator('#tuneTabs [aria-selected=true]').count() == 1
             assert page.evaluate("""() => {
