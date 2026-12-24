@@ -1,0 +1,26 @@
+> node build.cjs
+Offline HTML & PWA built from local files, 2151177 bytes
+> node tests/nack.cjs
+NACK: 5 modes, 600 randomized minimum-cost/fragment round trips, bounds and malformed inputs passed.
+> node tests/protocol.cjs
+PASS protocol: empty + tiny + all byte values, UTF-8 metadata, 32 layouts, compact wrap, 5/1000 selective, lost repeated & reordered multi-NACK, mixed sessions, CRC and SHA rejection
+> node tests/encode.cjs --no-bench
+All 1280 fixed-mask matrices match the independent qrcode 1.5.4 vector.
+Byte mode: 160/160 maximum-capacity symbols decoded, capacity + 1 rejected for all.
+Byte values 0..255, all masks, length and padding boundaries passed.
+> node tests/camera.cjs --all
+Camera mocks passed: 11 failure cases, cancellation, 2-worker backpressure, stale ROI, reacquisition, stats, disconnect.
+Camera decoder passed: no fetch, malformed/blank frames, 320 rotated, off-centre maximum-size QR images including all octets.
+> node tests/optical.cjs --mib
+{"name":"空.bin","bytes":0,"packets":0,"qr":2,"repeat":0,"enc_ms":6.449,"raster_ms":0.584,"decode_ms":17.608,"total_ms":52.8,"SHA256_OK":true}
+{"name":"全バイト.bin","bytes":256,"packets":1,"qr":4,"repeat":0,"enc_ms":2.384,"raster_ms":0.349,"decode_ms":2.75,"total_ms":23.7,"SHA256_OK":true}
+{"name":"光学転送.txt","bytes":3000,"packets":5,"qr":8,"repeat":0,"enc_ms":1.261,"raster_ms":0.298,"decode_ms":2.232,"total_ms":32.9,"SHA256_OK":true}
+{"name":"最大容量.dat","bytes":2936,"packets":1,"qr":4,"repeat":0,"enc_ms":1.71,"raster_ms":0.334,"decode_ms":2.62,"total_ms":19.6,"SHA256_OK":true}
+{"name":"1MiB.bin","bytes":1048576,"packets":1616,"qr":1627,"repeat":5,"enc_ms":1.598,"raster_ms":0.286,"decode_ms":2.294,"total_ms":6910.5,"SHA256_OK":true}
+> node tests/protocol.cjs --large 1
+{"MiB":1,"packets":1660,"ms":94.3,"initialRSSMiB":37.1,"sampledPeakMiB":50.4,"sha256":true}
+> node tests/protocol.cjs --large 10
+{"MiB":10,"packets":16592,"ms":277.8,"initialRSSMiB":36.9,"sampledPeakMiB":64.2,"sha256":true}
+> node tests/protocol.cjs --large 100
+{"MiB":100,"packets":165914,"ms":2126.8,"initialRSSMiB":37.2,"sampledPeakMiB":153.7,"sha256":true}
+PASS all 9 steps on v24.24.0

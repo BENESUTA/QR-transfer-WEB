@@ -1,0 +1,9 @@
+{"name":"空.bin","bytes":0,"packets":0,"qr":2,"repeat":0,"enc_ms":5.232,"raster_ms":0.335,"decode_ms":12.339,"total_ms":56.3,"SHA256_OK":true}
+{"name":"全バイト.bin","bytes":256,"packets":1,"qr":4,"repeat":0,"enc_ms":2.414,"raster_ms":0.57,"decode_ms":4.518,"total_ms":32,"SHA256_OK":true}
+{"name":"光学転送.txt","bytes":3000,"packets":5,"qr":8,"repeat":0,"enc_ms":1.383,"raster_ms":0.4,"decode_ms":2.97,"total_ms":40.9,"SHA256_OK":true}
+{"name":"最大容量.dat","bytes":2936,"packets":1,"qr":4,"repeat":0,"enc_ms":2.622,"raster_ms":0.328,"decode_ms":3.286,"total_ms":25.9,"SHA256_OK":true}
+{"name":"1MiB.bin","bytes":1048576,"packets":1616,"qr":1627,"repeat":5,"enc_ms":1.765,"raster_ms":0.301,"decode_ms":2.437,"total_ms":7446.8,"SHA256_OK":true}
+{"name":"sample.zip","bytes":7832,"packets":13,"qr":16,"repeat":0,"enc_ms":1.458,"raster_ms":0.235,"decode_ms":1.99,"total_ms":60.4,"SHA256_OK":true}
+{"name":"example-image.png","bytes":4411,"packets":7,"qr":10,"repeat":0,"enc_ms":1.379,"raster_ms":0.207,"decode_ms":2.39,"total_ms":40.6,"SHA256_OK":true}
+{"name":"audio-channel-front-left.oga","bytes":15675,"packets":25,"qr":28,"repeat":0,"enc_ms":1.368,"raster_ms":0.226,"decode_ms":1.926,"total_ms":99.9,"SHA256_OK":true}
+{"name":"example-movie.mp4","bytes":194607,"packets":300,"qr":303,"repeat":0,"enc_ms":1.606,"raster_ms":0.256,"decode_ms":2.205,"total_ms":1247.9,"SHA256_OK":true}

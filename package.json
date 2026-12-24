@@ -1,0 +1,14 @@
+{
+  "name": "lumen-qr-transfer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline optical file transfer via bidirectional QR Byte frames",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/run.cjs",
+    "test:quick": "node tests/run.cjs --quick",
+    "test:browser": "python3 tests/browser.py",
+    "bench": "python3 tests/benchmark.py"
+  }
+}

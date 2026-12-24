@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="description" content="QRコードで端末間を直接つなぐ、オフラインファイル転送。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Lumen | QRファイル転送</title>
+<!--MANIFEST-->
+<style>/*STYLE*/</style>
+</head>
+<body data-role="send">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2.2-3 4.5m0 3h.01"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4h5M16 4h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+  <symbol id="off" viewBox="0 0 24 24"><path d="M2 2l20 20M7 6h7q2 0 2 2v4m0-2 6-3v10l-2-1M3 6.5Q2 7 2 8v8a2 2 0 0 0 2 2h10q2 0 2-2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.6 4L20 11.2Q21 12 20 12.8L7.6 20Q6 21 6 19.5Z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="documentIcon" viewBox="0 0 24 24"><path d="M14 2H6Q4 2 4 4v16q0 2 2 2h12q2 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
+  <symbol id="fileUp" viewBox="0 0 24 24"><path d="M14 2H6Q4 2 4 4v16q0 2 2 2h12q2 0 2-2V8Zm0 0v6h6m-8 10v-7m-3 3 3-3 3 3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="flip" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 0 0-15-2L3 10m0-6v6h6m-5 5a8.5 8.5 0 0 0 15 2l2-3m0 6v-6h-6"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-4m-3 0v-2m7-5v.01"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 14-5-5L4 20"/></symbol>
+</defs>
+</svg>
+<header>
+ <div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#604bef"/><path d="M9 21 16.5 8M14 28 25 9M22 28l5-8.5" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>Lumen</div>
+  <nav aria-label="転送モード"><a id="toSend" href="#send"><i data-i="up"></i>送信</a><a id="toReceive" href="#receive"><i data-i="down"></i>受信</a></nav>
+  <div class="right"><span class="offline"><b class="dot"></b>オフライン対応</span><button class="plain" id="helpBtn" aria-label="使い方"><i data-i="help"></i><span>使い方</span></button></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="intro">
+  <div><h1 id="title">ファイルを送信</h1><p id="introText">送信するファイルを選び、受信端末のカメラでQRコードを読み取ります。</p></div>
+  <button id="settingsBtn" class="secondary"><i data-i="tune"></i>通信設定</button>
+ </div>
+ <section id="alert" class="warning" role="alert" hidden><span id="warning"></span><button class="iconBtn" id="hideAlert" aria-label="閉じる"><i data-i="cross"></i></button></section>
+ <div class="layout">
+  <section class="stage" id="stage" aria-label="光通信画面">
+   <div class="space" aria-hidden="true"><div class="gridlines"></div><div id="orbit"></div></div>
+   <div class="stageTop">
+    <span class="pill" id="stageState"><b class="dot"></b><span role="status" id="stateLabel">待機中</span></span>
+    <button class="glass expand" id="expand" aria-label="拡大表示" title="拡大表示"><i data-i="full"></i></button>
+   </div>
+   <div id="videoMount"></div>
+   <div class="art" id="art" aria-hidden="true"><div class="crosshair"></div><svg id="pattern" viewBox="0 0 29 29"></svg><div class="beam"></div></div>
+   <div class="qrMount" id="qrMount"><canvas id="txQR" hidden></canvas></div>
+   <div class="receiveOnly lens" id="lens">
+    <div class="crosshair"></div>
+    <button class="primary" id="readCamera"><i data-i="cam"></i>カメラを開始</button>
+   </div>
+   <div class="hint" id="hint">ファイルを選択すると、ここにQRコードが表示されます</div>
+   <div class="stageBottom"><span class="sendOnly" id="qrMode"></span><span id="stageDetail" class="receiveOnly">QR スキャン</span>
+    <span class="sendOnly" id="modeFps"></span><button class="glass receiveOnly" id="flipBtn" aria-label="カメラを切り替え"><i data-i="flip"></i></button>
+   </div>
+   <div class="focusTools" id="focusTools"><button id="focusAction" class="glass">一時停止</button><span id="focusInfo"></span><button class="glass" id="focusClose">戻る</button></div>
+  </section>
+  <div class="stack">
+   <section class="card sendOnly" id="filePanel">
+    <h2>送信ファイル</h2>
+    <input type="file" id="file" hidden>
+    <button class="drop" id="choose">
+     <span class="badge"><i data-i="fileUp"></i></span>
+     <strong>ファイルを選択</strong>
+     <span>またはここにドラッグ＆ドロップ</span>
+    </button>
+    <div class="picked" id="picked" hidden><span class="badge"><i data-i="documentIcon"></i></span><div class="name"><b id="fileName"></b><small id="fileSize"></small></div><button class="iconBtn" id="clear" aria-label="ファイルを外す"><i data-i="cross"></i></button></div>
+    <div class="ops"><button class="primary" id="start" disabled><i data-i="play"></i>送信を開始</button><button class="secondary" id="cancel" hidden><i data-i="stop"></i>中止</button></div>
+    <div id="halfTools" hidden><button class="secondary" id="advance">データ表示に進む</button></div>
+   </section>
+   <section class="card receiveOnly" id="feedback">
+    <div class="sectionBar"><h2>応答QRコード</h2><button class="iconBtn" id="expandFB" aria-label="応答を拡大"><i data-i="full"></i></button></div>
+    <div class="response"><canvas id="rxQR" hidden></canvas><div id="emptyQR"><i data-i="qr"></i><p>受信が始まると表示されます</p></div></div>
+    <p id="feedbackLabel">送信側のカメラに見せてください。</p>
+    <button id="closeFB" class="glass">戻る</button>
+   </section>
+   <section class="card receiveOnly" id="result">
+    <div class="sectionBar"><h2>受信ファイル</h2><span class="check" id="verified">未受信</span></div>
+    <div class="name"><b id="rxName">ファイルを待っています</b><small id="rxSize"></small></div>
+    <a role="button" class="primary" id="download" aria-disabled="true"><i data-i="down"></i>ダウンロード</a>
+   </section>
+   <section class="card" id="controlPanel">
+    <div class="sectionBar"><h2 id="cameraTitle">応答用カメラ</h2><span class="status" id="camFlag"><b class="dot"></b><span id="camState">オフ</span></span></div>
+    <div class="camBody">
+     <div id="thumbnail" class="sendOnly"><video id="video" autoplay playsinline muted></video><i data-i="off" id="cameraOff"></i></div>
+     <div class="camRight">
+      <p id="cameraHint">受信側の応答QRを読み取り、欠損したデータを再送します。</p>
+      <div class="cameraTools"><button id="toggleCamera" class="link"><i data-i="cam"></i>カメラを開始</button><button class="iconBtn" id="flipSmall" title="カメラ切替" aria-label="カメラを切り替え"><i data-i="flip"></i></button><button class="secondary receiveOnly" id="resetRx">リセット</button></div>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+ <section class="card metrics" id="metrics">
+  <div class="sectionBar"><h2><i data-i="heart"></i>転送状況</h2><strong id="percent">0%</strong></div>
+  <progress id="progress" max="1" value="0" aria-label="受信確認済みの割合"></progress>
+  <div class="numbers" id="numbers"></div>
+  <details id="detailed"><summary>通信の詳細<i data-i="chevron"></i></summary><div class="detailsGrid" id="detailsGrid"></div></details>
+ </section>
+ <footer><span><i data-i="lock"></i>ファイルはQRコードのみで転送されます</span><div><button class="link" id="imageBtn"><i data-i="image"></i>QR画像を開く</button><input type="file" accept="image/*" multiple id="images" hidden>
+ <button class="link" id="testBtn"><i data-i="scan"></i>動作テスト</button></div></footer>
+</main>
+<dialog id="settings">
+ <form method="dialog" id="tuneForm">
+  <div class="sectionBar"><h2>通信設定</h2><button type="button" class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
+  <label>通信方式<select id="duplex"><option value="full">全二重 ・ 画面を向かい合わせる</option><option value="half">半二重 ・ 交互に読み取る</option></select></label>
+  <label>カメラ<select id="facing"><option value="user">前面カメラ</option><option value="environment">背面カメラ</option></select></label>
+  <fieldset class="sendOnly" id="encodeOptions">
+   <div class="two"><label>バージョン<select id="version"></select></label><label>誤り訂正<select id="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label></div>
+   <label>データ量（バイト / 枚）<input id="payload" type="number" step="1" min="1" inputmode="numeric" placeholder="自動"></label>
+   <p id="capacity"></p>
+   <div class="two"><label>設定 FPS<input type="number" id="fps" min="1" max="60" step="1" required></label><label>1区間の枚数<select id="batch"><option>32</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option></select></label></div>
+   <label class="tick"><input id="adaptive" type="checkbox">欠損率に合わせて表示速度を調整する</label>
+  </fieldset>
+  <label>QR表示サイズ <output id="scaleOut"></output><input type="range" min="45" max="100" step="5" id="scale"></label>
+  <p id="settingNote">読み取りにくい場合は、バージョンやFPSを下げてください。</p>
+  <div class="ops"><button class="secondary" type="button" id="defaults">初期値</button><button class="primary" type="submit">設定を適用</button></div>
+ </form>
+</dialog>
+<dialog id="guide">
+ <div class="sectionBar"><h2>使い方</h2><button class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
+ <h3>1　2台でこのアプリを開く</h3>
+ <p>ファイルを送る端末は「送信」、保存する端末は「受信」を選びます。受信側でカメラを開始します。初回は両方の端末でカメラを許可してください。</p>
+ <h3>2　画面とカメラを合わせる</h3>
+ <p>全二重では前面カメラを使い、両画面を向かい合わせます。送信ファイルを選んで開始し、相手のQRの白い余白まで映るよう距離と明るさを調整します。送信側でもカメラが起動します。</p>
+ <h3>3　完了の応答を読み取る</h3>
+ <p>不足分は自動で再送されます。受信側の「SHA-256 一致」を確認し、送信側が完了するまで応答QRを見せます。受信側でダウンロードしてください。</p>
+ <h3>背面カメラで交互に読み取る場合</h3>
+ <p>両方で通信設定を「半二重」にします。受信側で最初のQRを読み取ったら、送信側で「データ表示に進む」を押します。受信側に「応答を表示中」か「受信完了」が出たら向きを入れ替え、送信側で応答QRを読みます。次の区間は元の向きに戻してから開始します。</p>
+ <h3>カメラを開けない場合</h3>
+ <p>プレビューを閉じ、SafariやChromeの独立したタブで開いてください。HTTPS または同じ端末の localhost を使い、OSとブラウザ両方で許可します。端末内の「動作テスト」はカメラ不要です。</p>
+ <p>高速で切り替わる画面に敏感な方は、FPSを下げて画面を直視しないでください。QRには暗号化していない内容が入ります。第三者から見えない場所で使い、送信元を確認してからファイルを開いてください。</p>
+ <p id="offlineStatus"></p>
+</dialog>
+<dialog id="test">
+ <div class="sectionBar"><h2>動作テスト</h2><button class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
+ <p>この端末で32 KiBのテストデータをQR画像に変換し、5枚を意図的に抜いて再送と復元を確認します。カメラは使用しません。</p>
+ <canvas id="testCanvas" width="420" height="420" hidden></canvas>
+ <p id="testMessage" role="status"></p>
+ <button class="primary" id="runTest">テスト開始</button>
+</dialog>
+<dialog id="confirm">
+ <h2>転送を中止しますか？</h2><p>受信したデータと進捗は、この画面を離れると失われます。</p>
+ <div class="ops"><button class="secondary close">戻る</button><button class="primary" id="discard">中止する</button></div>
+</dialog>
+<noscript>このアプリにはJavaScriptが必要です。</noscript>
+<!--SCRIPTS-->
+</body></html>

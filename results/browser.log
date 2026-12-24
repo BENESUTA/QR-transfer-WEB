@@ -1,0 +1,9 @@
+Chromium 149.0.7827.0
+PASS file: offline single HTML, local raster test, NotAllowedError notice, capacity guard, cancel, responsive widths
+PASS PWA: service worker installed, local HTTP server stopped, offline reload and byte loopback
+{"bytes": 0, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 0.215, "effective_KiB_s": 0.0, "initial": 0, "retransmit": 0, "hidden": 0, "first_burst_fps": null, "unique_per_s": 0.0, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 2, "duplex": "full", "v": 1, "ecc": "H", "goal": 10, "window": 512, "pause": false, "seconds": 1.095, "effective_KiB_s": 0.0, "initial": 2, "retransmit": 1, "hidden": 1, "first_burst_fps": null, "unique_per_s": 1.83, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 24576, "duplex": "full", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": true, "seconds": 3.813, "effective_KiB_s": 6.29, "initial": 38, "retransmit": 6, "hidden": 5, "first_burst_fps": null, "unique_per_s": 9.97, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 30000, "duplex": "half", "v": 20, "ecc": "M", "goal": 24, "window": 32, "pause": false, "seconds": 4.63, "effective_KiB_s": 6.33, "initial": 47, "retransmit": 5, "hidden": 5, "first_burst_fps": 23.99, "unique_per_s": 10.15, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 160000, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 6.33, "effective_KiB_s": 24.69, "initial": 247, "retransmit": 37, "hidden": 5, "first_burst_fps": 57.49, "unique_per_s": 39.02, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+{"bytes": 192000, "duplex": "full", "v": 32, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 3.596, "effective_KiB_s": 52.15, "initial": 127, "retransmit": 10, "hidden": 5, "first_burst_fps": 59.57, "unique_per_s": 35.32, "SHA256_OK": true, "external_requests": 0, "crc": 0}

@@ -1,0 +1,8 @@
+Chromium 149.0.7827.0
+{"bytes": 160000, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 7.282, "effective_KiB_s": 21.46, "initial": 247, "retransmit": 70, "hidden": 5, "first_burst_fps": 57.92, "unique_per_s": 33.92, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+Chromium 149.0.7827.0
+{"bytes": 192000, "duplex": "full", "v": 32, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 4.709, "effective_KiB_s": 39.82, "initial": 127, "retransmit": 28, "hidden": 5, "first_burst_fps": 58.37, "unique_per_s": 26.97, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+Chromium 149.0.7827.0
+{"bytes": 160000, "duplex": "full", "v": 20, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 5.978, "effective_KiB_s": 26.14, "initial": 247, "retransmit": 33, "hidden": 5, "first_burst_fps": 59.11, "unique_per_s": 41.32, "SHA256_OK": true, "external_requests": 0, "crc": 0}
+Chromium 149.0.7827.0
+{"bytes": 192000, "duplex": "full", "v": 32, "ecc": "M", "goal": 60, "window": 512, "pause": false, "seconds": 3.567, "effective_KiB_s": 52.57, "initial": 127, "retransmit": 15, "hidden": 5, "first_burst_fps": 57.25, "unique_per_s": 35.61, "SHA256_OK": true, "external_requests": 0, "crc": 0}

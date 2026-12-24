@@ -1,0 +1,14 @@
+Lumen bundles the reader from zxing-wasm@3.1.9.
+https://github.com/Sec-ant/zxing-wasm
+
+vendor/reader.js: dist/iife/reader/index.js, changed to replace the
+default CDN URL with reader.wasm. MIT, copyright (c) 2023 Ze-Zheng Wu.
+See LICENSE-zxing-wasm.txt.
+
+vendor/reader.wasm: unmodified dist/reader/zxing_reader.wasm.
+SHA-256 98354cd653ca45dd875673c34ab4b0e995672f3eda758d6ab79a1ed8b77811f1
+ZXingWasm.cpp and ZXing-C++ use Apache License 2.0. See LICENSE-zxing-cpp.txt.
+ZXing-C++ source https://github.com/zxing-cpp/zxing-cpp/tree/16f1d281f280700abb73ea14b16f6af197a98a09
+Copyright the ZXing authors, Nu-book Inc., Axel Waggershauser, gitlost,
+Antoine Mérino and respective contributors.
+Only the reader build is included, no zxing-wasm writer.

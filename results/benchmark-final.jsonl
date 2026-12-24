@@ -1,0 +1,4 @@
+{"chromium": "149.0.7827.0", "v": 10, "e": "M", "payload": 196, "canvas": 520, "encode_ms": 0.5513, "draw_submit_ms": 0.0337, "wasm_ms": 2.315, "frames": 192, "seconds": 3.1823, "display_fps": 60.0195}
+{"chromium": "149.0.7827.0", "v": 20, "e": "M", "payload": 649, "canvas": 525, "encode_ms": 1.5325, "draw_submit_ms": 0.055, "wasm_ms": 3.975, "frames": 192, "seconds": 3.1812, "display_fps": 60.0402}
+{"chromium": "149.0.7827.0", "v": 32, "e": "M", "payload": 1521, "canvas": 612, "encode_ms": 3.5625, "draw_submit_ms": 0.2275, "wasm_ms": 4.61, "frames": 192, "seconds": 3.1984, "display_fps": 59.7174}
+{"chromium": "149.0.7827.0", "v": 40, "e": "L", "payload": 2936, "canvas": 740, "encode_ms": 5.37, "draw_submit_ms": 0.2575, "wasm_ms": 7.95, "frames": 192, "seconds": 3.211, "display_fps": 59.483}
