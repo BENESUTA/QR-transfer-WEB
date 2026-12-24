@@ -237,7 +237,15 @@
     if (previousGrid === a) return;
     previousGrid = a;
     txScreen.draw(controlGrid(a));
-    show('txQR', true);
+    const code = $('txQR');
+    if (code.hidden) {
+      code.hidden = false;
+      // The start button may be a screen below the QR. Reveal it only once,
+      // leaving subsequent scrolling (settings, pause, etc.) to the user.
+      const stage = $('stage');
+      if (stage.offsetHeight <= innerHeight) stage.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      else code.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
   }
   function resetSender() {
     importEpoch++;
@@ -388,6 +396,8 @@
       $('advance').textContent = 'データ表示に進む';
       $('focusAction').textContent = half() ? '表示開始' : '一時停止';
       if (!m.count) state('確認待ち', '空ファイルの受信完了QRを読み取ります');
+      // Draw META before pause or a manual half-duplex advance can run.
+      drawTx(clock());
       return;
     }
     if (!tx || tx.round !== r.round) return;

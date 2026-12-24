@@ -1197,6 +1197,9 @@ body.focused {
   }
   .stage,
   body[data-role='receive'] .stage {
+    /* All children are out of flow. WebKit needs a definite width here
+       or this single-column grid item can collapse to 0 × 0. */
+    width: 100%;
     min-height: 0;
     aspect-ratio: 1.27;
   }
@@ -1493,7 +1496,8 @@ body.focused {
 .stage.live .qrMount #txQR {
   width: var(--scale);
   max-width: min(96%, 100cqh);
-  width: min(calc(1cqw * var(--qty, 100) * 0.96), calc(1cqh * var(--qty, 100)));
+  /* Apply the slider after fitting the whole symbol on short screens. */
+  width: calc(min(96cqw, 100cqh, 100dvh - 16px) * var(--qty, 100) / 100);
 }
 .stage.live.focused .qrMount {
   inset: 5px 0 calc(52px + env(safe-area-inset-bottom));
@@ -7348,7 +7352,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     if (previousGrid === a) return;
     previousGrid = a;
     txScreen.draw(controlGrid(a));
-    show('txQR', true);
+    const code = $('txQR');
+    if (code.hidden) {
+      code.hidden = false;
+      // The start button may be a screen below the QR. Reveal it only once,
+      // leaving subsequent scrolling (settings, pause, etc.) to the user.
+      const stage = $('stage');
+      if (stage.offsetHeight <= innerHeight) stage.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      else code.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
   }
   function resetSender() {
     importEpoch++;
@@ -7499,6 +7511,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       $('advance').textContent = 'データ表示に進む';
       $('focusAction').textContent = half() ? '表示開始' : '一時停止';
       if (!m.count) state('確認待ち', '空ファイルの受信完了QRを読み取ります');
+      // Draw META before pause or a manual half-duplex advance can run.
+      drawTx(clock());
       return;
     }
     if (!tx || tx.round !== r.round) return;

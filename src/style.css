@@ -1187,6 +1187,9 @@ body.focused {
   }
   .stage,
   body[data-role='receive'] .stage {
+    /* All children are out of flow. WebKit needs a definite width here
+       or this single-column grid item can collapse to 0 × 0. */
+    width: 100%;
     min-height: 0;
     aspect-ratio: 1.27;
   }
@@ -1483,7 +1486,8 @@ body.focused {
 .stage.live .qrMount #txQR {
   width: var(--scale);
   max-width: min(96%, 100cqh);
-  width: min(calc(1cqw * var(--qty, 100) * 0.96), calc(1cqh * var(--qty, 100)));
+  /* Apply the slider after fitting the whole symbol on short screens. */
+  width: calc(min(96cqw, 100cqh, 100dvh - 16px) * var(--qty, 100) / 100);
 }
 .stage.live.focused .qrMount {
   inset: 5px 0 calc(52px + env(safe-area-inset-bottom));
