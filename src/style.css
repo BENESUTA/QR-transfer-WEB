@@ -521,6 +521,32 @@ canvas {
   gap: 17px;
   flex: 1;
 }
+#fileSources {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+}
+#fileSources .drop {
+  min-width: 0;
+}
+#recordOpen {
+  border-style: solid;
+  border-color: #e0dcfa;
+}
+#recordOpen:hover {
+  border-color: var(--violet);
+}
+@media (max-width: 365px) {
+  #fileSources {
+    gap: 8px;
+  }
+  #fileSources strong {
+    font-size: 14px;
+  }
+  #fileSources .sourceHint {
+    font-size: 11px;
+  }
+}
 .drop,
 .picked {
   border-radius: 13px;
@@ -562,10 +588,21 @@ canvas {
 .drop strong {
   font-size: 15px;
 }
-.drop span:last-child {
+.drop .sourceHint {
   color: var(--sub);
   font-size: 12px;
   font-weight: 400;
+}
+.sourceHint span:last-child {
+  display: none;
+}
+@media (pointer: coarse) {
+  .sourceHint span:first-child {
+    display: none;
+  }
+  .sourceHint span:last-child {
+    display: inline;
+  }
 }
 .picked {
   padding: 14px;
@@ -939,6 +976,71 @@ dialog p {
 }
 dialog .sectionBar {
   margin-bottom: 16px;
+}
+#recordDialog {
+  width: min(400px, 94vw);
+}
+.recordPanel {
+  text-align: center;
+  background: #f6f5ff;
+  border-radius: 14px;
+  padding: 16px 12px;
+}
+#recordState {
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 600;
+}
+#recordTime {
+  font-size: 40px;
+  line-height: 1.35;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#recordDialog[data-phase='recording'] .recordPanel {
+  background: #fff4f5;
+}
+#recordDialog[data-phase='recording'] #recordState,
+#recordProblem {
+  color: #ad2044;
+}
+#recordDialog[data-phase='recording'] #recordState::before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: currentColor;
+}
+#recordStop {
+  background: #bf2647;
+  box-shadow: none;
+}
+#recordStop .icon {
+  fill: currentColor;
+}
+#recordAudio {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+#recordNote {
+  overflow-wrap: anywhere;
+}
+#recordDialog .ops button {
+  padding: 0 12px;
+}
+#recordDialog .ops .primary {
+  flex: 1;
+  min-width: 0;
+}
+#recordDialog[data-phase='unsupported'] #recordCancel {
+  width: 100%;
+}
+#recordDialog .sectionBar button {
+  min-width: 44px;
+  height: 44px;
 }
 dialog label {
   display: block;

@@ -531,6 +531,32 @@ canvas {
   gap: 17px;
   flex: 1;
 }
+#fileSources {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+}
+#fileSources .drop {
+  min-width: 0;
+}
+#recordOpen {
+  border-style: solid;
+  border-color: #e0dcfa;
+}
+#recordOpen:hover {
+  border-color: var(--violet);
+}
+@media (max-width: 365px) {
+  #fileSources {
+    gap: 8px;
+  }
+  #fileSources strong {
+    font-size: 14px;
+  }
+  #fileSources .sourceHint {
+    font-size: 11px;
+  }
+}
 .drop,
 .picked {
   border-radius: 13px;
@@ -572,10 +598,21 @@ canvas {
 .drop strong {
   font-size: 15px;
 }
-.drop span:last-child {
+.drop .sourceHint {
   color: var(--sub);
   font-size: 12px;
   font-weight: 400;
+}
+.sourceHint span:last-child {
+  display: none;
+}
+@media (pointer: coarse) {
+  .sourceHint span:first-child {
+    display: none;
+  }
+  .sourceHint span:last-child {
+    display: inline;
+  }
 }
 .picked {
   padding: 14px;
@@ -949,6 +986,71 @@ dialog p {
 }
 dialog .sectionBar {
   margin-bottom: 16px;
+}
+#recordDialog {
+  width: min(400px, 94vw);
+}
+.recordPanel {
+  text-align: center;
+  background: #f6f5ff;
+  border-radius: 14px;
+  padding: 16px 12px;
+}
+#recordState {
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 600;
+}
+#recordTime {
+  font-size: 40px;
+  line-height: 1.35;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#recordDialog[data-phase='recording'] .recordPanel {
+  background: #fff4f5;
+}
+#recordDialog[data-phase='recording'] #recordState,
+#recordProblem {
+  color: #ad2044;
+}
+#recordDialog[data-phase='recording'] #recordState::before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: currentColor;
+}
+#recordStop {
+  background: #bf2647;
+  box-shadow: none;
+}
+#recordStop .icon {
+  fill: currentColor;
+}
+#recordAudio {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+#recordNote {
+  overflow-wrap: anywhere;
+}
+#recordDialog .ops button {
+  padding: 0 12px;
+}
+#recordDialog .ops .primary {
+  flex: 1;
+  min-width: 0;
+}
+#recordDialog[data-phase='unsupported'] #recordCancel {
+  width: 100%;
+}
+#recordDialog .sectionBar button {
+  min-width: 44px;
+  height: 44px;
 }
 dialog label {
   display: block;
@@ -1898,6 +2000,7 @@ body[data-role='receive'].linked #feedback.focused {
   <symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
   <symbol id="off" viewBox="0 0 24 24"><path d="M2 2l20 20M7 6h7q2 0 2 2v4m0-2 6-3v10l-2-1M3 6.5Q2 7 2 8v8a2 2 0 0 0 2 2h10q2 0 2-2"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.6 4L20 11.2Q21 12 20 12.8L7.6 20Q6 21 6 19.5Z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
   <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -1950,11 +2053,18 @@ body[data-role='receive'].linked #feedback.focused {
    <section class="card sendOnly" id="filePanel">
     <h2>送信ファイル</h2>
     <input type="file" id="file" hidden>
-    <button class="drop" id="choose">
-     <span class="badge"><i data-i="fileUp"></i></span>
-     <strong>ファイルを選択</strong>
-     <span>またはここにドラッグ＆ドロップ</span>
-    </button>
+    <div id="fileSources">
+     <button class="drop" id="choose">
+      <span class="badge"><i data-i="fileUp"></i></span>
+      <strong>ファイルを選択</strong>
+      <span class="sourceHint"><span>ドラッグ＆ドロップ</span><span>写真・動画・書類</span></span>
+     </button>
+     <button class="drop" id="recordOpen" aria-haspopup="dialog" aria-controls="recordDialog">
+      <span class="badge"><i data-i="mic"></i></span>
+      <strong>その場で録音</strong>
+      <span class="sourceHint">マイクを使用</span>
+     </button>
+    </div>
     <div class="picked" id="picked" hidden><span class="badge"><i data-i="documentIcon"></i></span><div class="name"><b id="fileName"></b><small id="fileSize"></small></div><button class="iconBtn" id="clear" aria-label="ファイルを外す"><i data-i="cross"></i></button></div>
     <div class="ops"><button class="primary" id="start" disabled><i data-i="play"></i>送信を開始</button><button class="secondary" id="cancel" hidden><i data-i="stop"></i>中止</button></div>
     <div id="halfTools" hidden><button class="secondary" id="advance">データ表示に進む</button></div>
@@ -1992,6 +2102,23 @@ body[data-role='receive'].linked #feedback.focused {
  <footer><span><i data-i="lock"></i>ファイルはQRコードのみで転送されます</span><div><button class="link" id="imageBtn"><i data-i="image"></i>QR画像を開く</button><input type="file" accept="image/*" multiple id="images" hidden>
  <button class="link" id="testBtn"><i data-i="scan"></i>動作テスト</button></div></footer>
 </main>
+<dialog id="recordDialog" aria-labelledby="recordTitle" aria-describedby="recordNote">
+ <div class="sectionBar"><h2 id="recordTitle"><i data-i="mic"></i>その場で録音</h2><button class="iconBtn" id="recordClose" aria-label="録音画面を閉じる"><i data-i="cross"></i></button></div>
+ <div class="recordPanel">
+  <span id="recordState" role="status"></span>
+  <div id="recordTime" role="timer" aria-label="録音時間">00:00</div>
+  <audio id="recordAudio" controls playsinline preload="metadata" disableremoteplayback controlslist="noremoteplayback" hidden></audio>
+ </div>
+ <p id="recordNote"></p>
+ <p id="recordProblem" role="alert" hidden></p>
+ <div class="ops">
+  <button class="secondary" id="recordCancel">キャンセル</button>
+  <button class="primary" id="recordStart"><i data-i="mic"></i>録音を開始</button>
+  <button class="primary" id="recordStop" hidden><i data-i="stop"></i>録音を停止</button>
+  <button class="secondary" id="recordAgain" hidden>録り直す</button>
+  <button class="primary" id="recordUse" hidden>この録音を使う</button>
+ </div>
+</dialog>
 <dialog id="settings">
  <form method="dialog" id="tuneForm">
   <div class="sectionBar"><h2>通信設定</h2><button type="button" class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
@@ -2013,6 +2140,7 @@ body[data-role='receive'].linked #feedback.focused {
  <div class="sectionBar"><h2>使い方</h2><button class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
  <h3>1　2台でこのアプリを開く</h3>
  <p>ファイルを送る端末は「送信」、保存する端末は「受信」を選びます。受信側でカメラを開始します。初回は両方の端末でカメラを許可してください。</p>
+ <p>音声を送るには「その場で録音」から「録音を開始」を押し、マイクを許可します。停止後に試聴し、「この録音を使う」を選んでから「送信を開始」を押します。</p>
  <h3>2　画面とカメラを合わせる</h3>
  <p>全二重では前面カメラを使い、両画面を向かい合わせます。送信ファイルを選んで開始し、相手のQRの白い余白まで映るよう距離と明るさを調整します。送信側でもカメラが起動します。</p>
  <h3>3　完了の応答を読み取る</h3>
@@ -2543,6 +2671,37 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.</script>
+<script type="application/x-lumen" id="worklet-record">// Mono signed PCM, little-endian, sent to the page in batches.
+class LumenPCM extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.count = 0;
+    this.chunk = new DataView(new ArrayBuffer(8192));
+    this.port.onmessage = () => {
+      this.flush();
+      this.finished = true;
+      this.port.postMessage(null);
+    };
+  }
+  flush() {
+    if (!this.count) return;
+    const bytes = this.chunk.buffer.slice(0, this.count);
+    this.port.postMessage(bytes, [bytes]);
+    this.count = 0;
+  }
+  process(inputs) {
+    if (this.finished) return false;
+    const mono = inputs[0][0];
+    if (mono) for (const value of mono) {
+      this.chunk.setInt16(this.count, Math.max(-32768, Math.min(32767, value * 32768)), true);
+      this.count += 2;
+      if (this.count === this.chunk.byteLength) this.flush();
+    }
+    return true;
+  }
+}
+registerProcessor('lumen-pcm', LumenPCM);
+</script>
 <script type="application/x-lumen" id="worker-encode">(() => {
   // package/esm/utils.js
   function isBytes(a) {
@@ -7113,6 +7272,250 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 })();
 
 ;
+// Only the explicit record action requests audio. The QR transport receives
+// an ordinary File after review and never holds a microphone stream.
+(() => {
+  'use strict';
+  const { $, size } = UI;
+  const formats = [
+    'audio/mp4;codecs=mp4a.40.2', // AAC-LC, including iOS
+    'audio/webm;codecs=opus',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/webm'
+  ];
+  const extensions = { 'audio/mp4': 'm4a', 'audio/webm': 'weba', 'audio/ogg': 'ogg', 'audio/wav': 'wav' };
+  const pad = (n) => String(n).padStart(2, '0');
+  function fileName(ext) {
+    const t = new Date();
+    return 'Lumen-' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + '-' +
+      pad(t.getHours()) + pad(t.getMinutes()) + pad(t.getSeconds()) + '.' + ext;
+  }
+  const release = (stream) => stream?.getTracks().forEach((track) => track.stop());
+  const wavAvailable = () => !!(window.AudioContext && window.AudioWorkletNode);
+  function unavailable() {
+    if (!isSecureContext) return 'HTTPS の公開版またはこの端末の localhost で開いてください。';
+    if ((document.permissionsPolicy || document.featurePolicy)?.allowsFeature?.('microphone') === false)
+      return 'このページではマイクが制限されています。ブラウザの独立したタブで開いてください。';
+    if (!navigator.mediaDevices?.getUserMedia || (!window.MediaRecorder && !wavAvailable()))
+      return 'このブラウザでは録音できません。ボイスメモなどで録音し、ファイルに保存して選択してください。';
+    return '';
+  }
+  function problem(e) {
+    if (['NotAllowedError', 'SecurityError', 'PermissionDeniedError'].includes(e.name))
+      return 'マイクの使用が許可されていません。ブラウザのサイト設定と端末のマイク権限を確認してください。';
+    if (e.name === 'NotFoundError') return 'マイクが見つかりません。端末の接続を確認してください。';
+    if (['NotReadableError', 'AbortError'].includes(e.name))
+      return 'マイクを使用できません。通話やほかの録音を終了してからお試しください。';
+    return '録音できませんでした。ブラウザで開き直すか、保存済みの音声ファイルを選択してください。';
+  }
+
+  function nativeRecorder(stream) {
+    if (!window.MediaRecorder) return;
+    for (const mimeType of formats) {
+      try {
+        if (MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(mimeType)) continue;
+        return new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
+      } catch {} // Some engines accept a MIME probe but reject its options.
+    }
+    try {
+      return new MediaRecorder(stream);
+    } catch {}
+  }
+
+  // Web Audio fallback for engines without a MediaRecorder encoder.
+  function waveHeader(bytes, rate) {
+    const header = new DataView(new ArrayBuffer(44));
+    for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']])
+      for (let i = 0; i < tag.length; i++) header.setUint8(offset + i, tag.charCodeAt(i));
+    for (const [offset, value] of [[4, bytes + 36], [16, 16], [24, rate], [28, rate * 2], [40, bytes]])
+      header.setUint32(offset, value, true);
+    for (const [offset, value] of [[20, 1], [22, 1], [32, 2], [34, 16]]) header.setUint16(offset, value, true);
+    return header;
+  }
+
+  globalThis.VoiceRecorder = (selectFile) => {
+    const dialog = $('recordDialog'), play = $('recordAudio');
+    let session = null, clip = null, url = null;
+    function screen(phase, label, note, error = '') {
+      dialog.dataset.phase = phase;
+      $('recordState').textContent = label;
+      $('recordNote').textContent = note;
+      $('recordProblem').textContent = error;
+      $('recordProblem').hidden = !error;
+      $('recordStart').hidden = phase !== 'ready';
+      $('recordStop').hidden = phase !== 'recording';
+      $('recordCancel').hidden = phase === 'review';
+      $('recordAgain').hidden = $('recordUse').hidden = play.hidden = phase !== 'review';
+    }
+    function ready(message = '') {
+      $('recordTime').textContent = '00:00';
+      const reason = unavailable();
+      if (reason) screen('unsupported', '録音を利用できません', reason);
+      else screen('ready', '録音待ち', '録音を開始するとマイクを使用します。停止後に試聴や録り直しができます。', message);
+    }
+    function clearClip() {
+      if (url) {
+        play.onerror = null;
+        play.pause();
+        play.removeAttribute('src');
+        play.load();
+        URL.revokeObjectURL(url);
+      }
+      url = clip = null;
+    }
+    function dispose() {
+      const s = session;
+      session = null;
+      if (!s) return;
+      clearInterval(s.timer);
+      clearTimeout(s.timeout);
+      if (s.moduleURL) URL.revokeObjectURL(s.moduleURL);
+      if (s.recorder?.state === 'recording') {
+        try { s.recorder.stop(); } catch {}
+      }
+      release(s.stream);
+      s.node?.disconnect();
+      s.input?.disconnect();
+      s.ctx?.close().catch(() => {});
+      s.chunks.length = 0;
+    }
+    function close() {
+      dispose();
+      clearClip();
+      if (dialog.open) dialog.close();
+    }
+    function fail(s, message) {
+      if (s !== session) return;
+      dispose();
+      ready(message);
+    }
+    function tick(s) {
+      const sec = Math.floor((performance.now() - s.started) / 1000);
+      $('recordTime').textContent = pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
+    }
+    function append(s, blob) {
+      if (s !== session || !blob.size) return;
+      s.bytes += blob.size;
+      if (s.bytes + (s.ctx ? 44 : 0) > Wire.MAX_FILE) {
+        fail(s, '録音が送信上限の512 MiBを超えました。短く録り直してください。');
+        return;
+      }
+      s.chunks.push(blob);
+    }
+    function finish(s) {
+      if (s !== session) return;
+      if (!s.bytes) return fail(s, '音声を取得できませんでした。少し長めに録り直してください。');
+      const mime = (s.recorder?.mimeType || s.chunks[0].type || '').split(';')[0].trim().toLowerCase();
+      const type = s.ctx ? 'audio/wav' : mime.replace(/^video\//, 'audio/');
+      const ext = extensions[type];
+      if (!ext) return fail(s, 'この録音形式には対応していません。保存済みの音声ファイルを選択してください。');
+      if (s.ctx) s.chunks.unshift(waveHeader(s.bytes, s.ctx.sampleRate));
+      clip = new File(s.chunks, fileName(ext), { type });
+      if (!s.stopping) tick(s);
+      dispose();
+      url = URL.createObjectURL(clip);
+      play.onerror = () => {
+        $('recordProblem').textContent = 'この録音はブラウザで試聴できません。録り直すか、そのまま送信できます。';
+        $('recordProblem').hidden = false;
+      };
+      play.src = url;
+      screen('review', '録音完了', clip.name + ' ・ ' + size(clip.size));
+    }
+    async function startWave(s) {
+      s.ctx = new AudioContext({ sampleRate: 16000 });
+      // A suspended audio context can leave resume() pending indefinitely.
+      s.timeout = setTimeout(() => fail(s, '録音の準備ができませんでした。もう一度お試しください。'), 10000);
+      s.moduleURL = URL.createObjectURL(new Blob([$('worklet-record').textContent], { type: 'text/javascript' }));
+      await Promise.all([s.ctx.resume(), s.ctx.audioWorklet.addModule(s.moduleURL)]);
+      if (s !== session) return;
+      clearTimeout(s.timeout);
+      URL.revokeObjectURL(s.moduleURL);
+      s.moduleURL = null;
+      s.input = s.ctx.createMediaStreamSource(s.stream);
+      s.node = new AudioWorkletNode(s.ctx, 'lumen-pcm', { channelCount: 1, channelCountMode: 'explicit' });
+      s.node.port.onmessage = ({ data }) => data === null ? finish(s) : append(s, new Blob([data]));
+      s.node.onprocessorerror = () => fail(s, '録音が中断されました。もう一度お試しください。');
+      // The worklet never copies the microphone to its output.
+      s.input.connect(s.node).connect(s.ctx.destination);
+    }
+    async function start() {
+      if (session || !dialog.open) return;
+      clearClip();
+      $('recordTime').textContent = '00:00';
+      const s = session = { bytes: 0, chunks: [] };
+      screen('starting', 'マイクを準備中', '確認画面が表示されたら、マイクの使用を許可してください。');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: { ideal: 1 } }, video: false
+        });
+        // Permission can resolve after cancel, navigation or a new recording.
+        if (session !== s) return release(stream);
+        s.stream = stream;
+        const recorder = s.recorder = nativeRecorder(stream);
+        if (recorder) {
+          recorder.ondataavailable = ({ data }) => append(s, data);
+          recorder.onerror = (e) => fail(s, problem(e.error || e));
+          recorder.onstop = () => finish(s);
+          recorder.start(1000);
+        } else if (wavAvailable()) {
+          await startWave(s);
+          if (session !== s) return;
+        } else throw Error();
+        s.started = performance.now();
+        s.timer = setInterval(() => tick(s), 250);
+        screen('recording', '録音中', '画面を閉じたり、別のアプリに移動したりすると録音が止まります。');
+        const track = stream.getAudioTracks()[0];
+        track.onended = () => stop(s);
+        if (track.readyState === 'ended') stop(s);
+      } catch (e) {
+        fail(s, problem(e));
+      }
+    }
+    function stop(s) {
+      if (!s || s !== session || s.stopping) return;
+      if (!s.timer) return fail(s, '録音の準備を中止しました。');
+      s.stopping = true;
+      clearInterval(s.timer);
+      tick(s);
+      screen('finishing', '録音を処理中', '試聴用の音声を準備しています。');
+      s.timeout = setTimeout(() => fail(s, '録音を完了できませんでした。もう一度お試しください。'), 10000);
+      try {
+        if (s.node) s.node.port.postMessage('finish');
+        else if (s.recorder.state !== 'inactive') s.recorder.stop();
+      } catch (e) {
+        fail(s, problem(e));
+      } finally {
+        release(s.stream);
+      }
+    }
+    $('recordOpen').onclick = () => {
+      ready();
+      dialog.showModal();
+    };
+    $('recordStart').onclick = $('recordAgain').onclick = start;
+    $('recordStop').onclick = () => stop(session);
+    $('recordClose').onclick = $('recordCancel').onclick = close;
+    $('recordUse').onclick = () => {
+      if (!clip) return;
+      const file = clip;
+      close();
+      selectFile(file);
+      $('start').focus({ preventScroll: true });
+    };
+    dialog.oncancel = (e) => { e.preventDefault(); close(); };
+    dialog.onclose = () => { if (!dialog.open) close(); };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stop(session);
+        play.pause();
+      }
+    });
+    return { close };
+  };
+})();
+
+;
 (() => {
   'use strict';
   const { $, icon, size } = UI;
@@ -7404,11 +7807,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       $('fileSize').textContent =
         size(file.size) + ' ・ ' + Math.ceil(file.size / config.chunk).toLocaleString() + ' パケット';
     }
-    show('choose', !file);
+    show('fileSources', !file);
     show('picked', !!file);
     resetSender();
     report();
   }
+  const recording = VoiceRecorder(select);
   $('choose').onclick = () => $('file').click();
   $('file').onchange = () => {
     if ($('file').files.length) select($('file').files[0]);
@@ -7417,7 +7821,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   for (const type of ['dragenter', 'dragover', 'dragleave', 'drop'])
     document.addEventListener(type, (e) => {
       e.preventDefault();
-      if (!send() || running) return;
+      if (!send() || running || $('recordDialog').open) return;
       $('choose').classList.toggle('over', type === 'dragenter' || type === 'dragover');
       if (type === 'drop' && e.dataTransfer.files[0]) select(e.dataTransfer.files[0]);
     });
@@ -8034,6 +8438,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
   };
   function switchTo(r) {
+    recording.close();
     focusPanel();
     warn('');
     importEpoch++;
@@ -8110,6 +8515,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     navigate(r);
   });
   addEventListener('pagehide', () => {
+    recording.close();
     FilePreview.clear();
     if (running && !paused && !hashing) pause();
     stopCamera();
