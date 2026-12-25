@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'lumen-optical-' + self.registration.scope + '-';
-const key = prefix + '107a8a3d3474212';
+const key = prefix + '498123395cd6376';
 const assets = ['index.html', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', (e) =>
   e.waitUntil(

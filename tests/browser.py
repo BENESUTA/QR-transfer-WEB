@@ -90,7 +90,7 @@ def launch(p):
     return p.chromium.launch(executable_path=exe or None,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
 
 def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', rate=60, window=512,
-         *, before=None, during=None, rx_html=None, instrument=False):
+         *, before=None, during=None, rx_html=None, instrument=False, prepare_file=None, preview=None):
     ctx=browser.new_context(viewport={'width':1840,'height':1000},accept_downloads=True)
     page=ctx.new_page()
     errors=[];unexpected=[]
@@ -133,9 +133,13 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
         side.click('#settings [type=submit]')
     rx.click('#readCamera')
     rx.locator('#camFlag.active').wait_for()
-    raw=bytes((i+13*(i>>8))&255 for i in range(nbytes))
-    filename='テスト データ.bin'
-    tx.set_input_files('#file',dict(name=filename,mimeType='application/octet-stream',buffer=raw))
+    if prepare_file:
+        filename,raw=prepare_file(tx)
+        nbytes=len(raw)
+    else:
+        raw=bytes((i+13*(i>>8))&255 for i in range(nbytes))
+        filename='テスト データ.bin'
+        tx.set_input_files('#file',dict(name=filename,mimeType='application/octet-stream',buffer=raw))
     tx.click('#start')
     if during:during(page,tx,rx)
     if half and nbytes:
@@ -167,6 +171,8 @@ def pair(browser, nbytes=160000, half=False, pause=False, version=20, ecc='M', r
     assert tx.inner_text('#percent')=='100%'
     assert rx.inner_text('#verified')=='SHA-256 一致'
     assert rx.inner_text('#rxName')==filename
+    if preview:
+        rx.locator('#preview '+preview).wait_for()
     with page.expect_download() as d:rx.click('#download')
     assert d.value.suggested_filename==filename
     saved=d.value.path().read_bytes()

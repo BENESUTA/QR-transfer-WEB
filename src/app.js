@@ -289,11 +289,12 @@
       $('fileSize').textContent =
         size(file.size) + ' ・ ' + Math.ceil(file.size / config.chunk).toLocaleString() + ' パケット';
     }
-    show('choose', !file);
+    show('fileSources', !file);
     show('picked', !!file);
     resetSender();
     report();
   }
+  const recording = VoiceRecorder(select);
   $('choose').onclick = () => $('file').click();
   $('file').onchange = () => {
     if ($('file').files.length) select($('file').files[0]);
@@ -302,7 +303,7 @@
   for (const type of ['dragenter', 'dragover', 'dragleave', 'drop'])
     document.addEventListener(type, (e) => {
       e.preventDefault();
-      if (!send() || running) return;
+      if (!send() || running || $('recordDialog').open) return;
       $('choose').classList.toggle('over', type === 'dragenter' || type === 'dragover');
       if (type === 'drop' && e.dataTransfer.files[0]) select(e.dataTransfer.files[0]);
     });
@@ -919,6 +920,7 @@
     }
   };
   function switchTo(r) {
+    recording.close();
     focusPanel();
     warn('');
     importEpoch++;
@@ -995,6 +997,7 @@
     navigate(r);
   });
   addEventListener('pagehide', () => {
+    recording.close();
     FilePreview.clear();
     if (running && !paused && !hashing) pause();
     stopCamera();

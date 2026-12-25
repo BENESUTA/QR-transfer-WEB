@@ -42,6 +42,7 @@ const runtime = code([
   'src/appearance',
   'src/loopback',
   'src/preview',
+  'src/record',
   'src/app'
 ]);
 const bootstrap = `
@@ -73,6 +74,7 @@ const bootstrap = `
 const node = (id, text) => '<script type="application/x-lumen" id="' + id + '">' + esc(text) + '</script>\n';
 const scripts =
   node('licenses', licenses) +
+  node('worklet-record', read('src/record-pcm.js')) +
   node('worker-encode', encoder) +
   node('worker-decode', decoder) +
   node('codec', pack('reader.wasm')) +

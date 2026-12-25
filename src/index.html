@@ -21,6 +21,7 @@
   <symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
   <symbol id="off" viewBox="0 0 24 24"><path d="M2 2l20 20M7 6h7q2 0 2 2v4m0-2 6-3v10l-2-1M3 6.5Q2 7 2 8v8a2 2 0 0 0 2 2h10q2 0 2-2"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.6 4L20 11.2Q21 12 20 12.8L7.6 20Q6 21 6 19.5Z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
   <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -73,11 +74,18 @@
    <section class="card sendOnly" id="filePanel">
     <h2>送信ファイル</h2>
     <input type="file" id="file" hidden>
-    <button class="drop" id="choose">
-     <span class="badge"><i data-i="fileUp"></i></span>
-     <strong>ファイルを選択</strong>
-     <span>またはここにドラッグ＆ドロップ</span>
-    </button>
+    <div id="fileSources">
+     <button class="drop" id="choose">
+      <span class="badge"><i data-i="fileUp"></i></span>
+      <strong>ファイルを選択</strong>
+      <span class="sourceHint"><span>ドラッグ＆ドロップ</span><span>写真・動画・書類</span></span>
+     </button>
+     <button class="drop" id="recordOpen" aria-haspopup="dialog" aria-controls="recordDialog">
+      <span class="badge"><i data-i="mic"></i></span>
+      <strong>その場で録音</strong>
+      <span class="sourceHint">マイクを使用</span>
+     </button>
+    </div>
     <div class="picked" id="picked" hidden><span class="badge"><i data-i="documentIcon"></i></span><div class="name"><b id="fileName"></b><small id="fileSize"></small></div><button class="iconBtn" id="clear" aria-label="ファイルを外す"><i data-i="cross"></i></button></div>
     <div class="ops"><button class="primary" id="start" disabled><i data-i="play"></i>送信を開始</button><button class="secondary" id="cancel" hidden><i data-i="stop"></i>中止</button></div>
     <div id="halfTools" hidden><button class="secondary" id="advance">データ表示に進む</button></div>
@@ -115,6 +123,23 @@
  <footer><span><i data-i="lock"></i>ファイルはQRコードのみで転送されます</span><div><button class="link" id="imageBtn"><i data-i="image"></i>QR画像を開く</button><input type="file" accept="image/*" multiple id="images" hidden>
  <button class="link" id="testBtn"><i data-i="scan"></i>動作テスト</button></div></footer>
 </main>
+<dialog id="recordDialog" aria-labelledby="recordTitle" aria-describedby="recordNote">
+ <div class="sectionBar"><h2 id="recordTitle"><i data-i="mic"></i>その場で録音</h2><button class="iconBtn" id="recordClose" aria-label="録音画面を閉じる"><i data-i="cross"></i></button></div>
+ <div class="recordPanel">
+  <span id="recordState" role="status"></span>
+  <div id="recordTime" role="timer" aria-label="録音時間">00:00</div>
+  <audio id="recordAudio" controls playsinline preload="metadata" disableremoteplayback controlslist="noremoteplayback" hidden></audio>
+ </div>
+ <p id="recordNote"></p>
+ <p id="recordProblem" role="alert" hidden></p>
+ <div class="ops">
+  <button class="secondary" id="recordCancel">キャンセル</button>
+  <button class="primary" id="recordStart"><i data-i="mic"></i>録音を開始</button>
+  <button class="primary" id="recordStop" hidden><i data-i="stop"></i>録音を停止</button>
+  <button class="secondary" id="recordAgain" hidden>録り直す</button>
+  <button class="primary" id="recordUse" hidden>この録音を使う</button>
+ </div>
+</dialog>
 <dialog id="settings">
  <form method="dialog" id="tuneForm">
   <div class="sectionBar"><h2>通信設定</h2><button type="button" class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
@@ -136,6 +161,7 @@
  <div class="sectionBar"><h2>使い方</h2><button class="iconBtn close" aria-label="閉じる"><i data-i="cross"></i></button></div>
  <h3>1　2台でこのアプリを開く</h3>
  <p>ファイルを送る端末は「送信」、保存する端末は「受信」を選びます。受信側でカメラを開始します。初回は両方の端末でカメラを許可してください。</p>
+ <p>音声を送るには「その場で録音」から「録音を開始」を押し、マイクを許可します。停止後に試聴し、「この録音を使う」を選んでから「送信を開始」を押します。</p>
  <h3>2　画面とカメラを合わせる</h3>
  <p>全二重では前面カメラを使い、両画面を向かい合わせます。送信ファイルを選んで開始し、相手のQRの白い余白まで映るよう距離と明るさを調整します。送信側でもカメラが起動します。</p>
  <h3>3　完了の応答を読み取る</h3>
